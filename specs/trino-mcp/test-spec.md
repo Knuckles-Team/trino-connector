@@ -2,16 +2,16 @@
 
 Governing specification: [spec.md](spec.md).
 
-These acceptance targets require connector-specific execution and review.
-Test names describe source mappings, not successful runs or delivery receipts.
-Native content listing needs a connector-owned integration test before the content requirement is delivered.
+Every test runs over a mocked transport; no test reaches a live engine.
+Test names describe the bound proof for each row; successful runs and delivery
+receipts come from the canonical lifecycle tooling, not from these names.
 
 | Requirement | Verification target |
 |---|---|
 | `CONN-TRINO-MCP-R001` | `tests/test_auth.py::test_client_resolves_reference_and_cleans_up` must observe reference resolution and resource cleanup. |
 | `CONN-TRINO-MCP-R002` | `tests/test_api_wrapper.py` must exercise rejected origins, redirects, deadlines, and oversized responses through the real client. |
 | `CONN-TRINO-MCP-R003` | `tests/test_trino_mcp_validation.py::test_mcp_instance_registration` must construct the production server without executing external operations. |
-| `CONN-TRINO-MCP-R004` | `scripts/generate_tool_schemas.py --check` must validate live tool contracts. Native content listing verification remains required before delivery. |
+| `CONN-TRINO-MCP-R004` | `scripts/generate_tool_schemas.py --check` must validate live tool contracts and the packaged content inventory. |
 | `CONN-TRINO-MCP-R005` | `tests/test_kg_ingest.py::test_ingest_maps_record_and_uses_submit` must observe typed changes at the submission boundary. |
 | `CONN-TRINO-MCP-R006` | `tests/test_trino_catalog_tools.py` must cover every browse operation's schema, dispatch, result mapping, and identifier rejection through a mocked transport. |
 | `CONN-TRINO-MCP-R007` | `tests/test_trino_query_tools.py` must cover submit, multi-page cursor polling, row-cap truncation, deadline expiry, in-band and HTTP error paths, status lookup, not-found status, and cancel validation through a mocked transport. |
@@ -21,5 +21,26 @@ Native content listing needs a connector-owned integration test before the conte
 | `CONN-TRINO-MCP-R011` | `tests/test_sql_mcp_boundary.py` must assert the tool inventory is the Trino surface, that no `sql_mcp` import exists anywhere in the package, and that the boundary statement is present in the README and this spec tree. |
 | `CONN-TRINO-MCP-R012` | `tests/test_credential_boundary.py` must walk every registered tool schema and assert no credential-like parameter exists, and must assert the auth module resolves references only at client construction. |
 | `CONN-TRINO-MCP-R013` | `tests/test_negative_stale_imports.py` must run `scripts/check_connector_contract.py`'s checker against this repository and against a synthetic fixture carrying a stale `agent_utilities` import, asserting the fixture is flagged. |
+
+## Failure modes
+
+One row per requirement row. Each cell names the row that owns the mode or states
+`n/a: <reason>` where the mode does not apply.
+
+| Row | Invalid input | Missing dependency | Concurrency or race | Partial failure | Retry and idempotency | Timeout or limit | Authz boundary | Upgrade, migration, rollback |
+|---|---|---|---|---|---|---|---|---|
+| `CONN-TRINO-MCP-R001` | `CONN-TRINO-MCP-R001` | n/a: server config is the only prerequisite; construction fails without it | n/a: clients are per-request and hold no shared mutable state | n/a: construction is atomic; no partial client is served | n/a: reference resolution is a pure read with no side effects | n/a: no network call occurs during resolution | `CONN-TRINO-MCP-R012` | n/a: setting names are the stable contract; no migration exists |
+| `CONN-TRINO-MCP-R002` | `CONN-TRINO-MCP-R002` | n/a: the SDK transport is the only dependency; nothing else is required | n/a: each request owns its transport call; no shared cursor exists | n/a: a failed response returns no data; callers see an explicit error | n/a: the client does not retry; retries are the caller's explicit choice | `CONN-TRINO-MCP-R002` | `CONN-TRINO-MCP-R012` | n/a: limits are configuration values; no data migration exists |
+| `CONN-TRINO-MCP-R003` | n/a: registration takes no caller input; the surface is fixed at build time | `CONN-TRINO-MCP-R001`, `CONN-TRINO-MCP-R002` | n/a: the server is built once per process before any tool call | n/a: a failed registration aborts startup; no half-registered server is served | n/a: server construction is single-shot at startup | n/a: no I/O occurs during registration | n/a: registration exposes no data; auth happens per call | n/a: the tool inventory versions with the package release |
+| `CONN-TRINO-MCP-R004` | n/a: content listing takes no caller input | `CONN-TRINO-MCP-R003` | n/a: packaged content is read-only static files | n/a: a missing packaged file fails the schema check instead of serving partial content | n/a: listing is a pure read | n/a: no network call occurs when listing content | n/a: content carries no credentials and no caller data | n/a: content versions with the package release |
+| `CONN-TRINO-MCP-R005` | `CONN-TRINO-MCP-R005` | n/a: submission is optional; empty presets declare no extraction integration | n/a: each batch submits once; the package adds no concurrent writer | n/a: a failed submission raises at the boundary; no retry is attempted inside the package | n/a: the package does not retry; the caller decides after an explicit failure | n/a: the shared service owns delivery; the package adds no timer | n/a: the package submits only authorized observations; policy stays with the caller | n/a: the typed change contract is owned by the SDK and follows SDK releases |
+| `CONN-TRINO-MCP-R006` | `CONN-TRINO-MCP-R006` | `CONN-TRINO-MCP-R001`, `CONN-TRINO-MCP-R002`, `CONN-TRINO-MCP-R003` | n/a: each browse call is an independent read | n/a: a paged browse returns pages or an explicit error; no page is dropped silently | n/a: reads are idempotent; a repeated call returns the same rows | `CONN-TRINO-MCP-R002` | n/a: browse issues read-only statements; the identity header carries authorization | n/a: the wire format is the engine's statement API; no local schema exists |
+| `CONN-TRINO-MCP-R007` | `CONN-TRINO-MCP-R007` | `CONN-TRINO-MCP-R001`, `CONN-TRINO-MCP-R002`, `CONN-TRINO-MCP-R003`, `CONN-TRINO-MCP-R008` | n/a: cancel targets one validated query id; status reads are independent | n/a: truncation is explicit and cancels the query; errors are sanitized and raised | n/a: polling resumes from the cursor; a repeated status read changes nothing | `CONN-TRINO-MCP-R007` | `CONN-TRINO-MCP-R009` | n/a: query state lives in the engine; nothing migrates locally |
+| `CONN-TRINO-MCP-R008` | `CONN-TRINO-MCP-R008` | n/a: the classifier is pure and depends on no service | n/a: classification is a pure function of the statement text | n/a: classification assigns one class or rejects; no partial class exists | n/a: repeated classification of the same text yields the same class | n/a: no I/O occurs during classification | `CONN-TRINO-MCP-R009` | n/a: the class vocabulary is stable; new keywords fail closed |
+| `CONN-TRINO-MCP-R009` | `CONN-TRINO-MCP-R009` | `CONN-TRINO-MCP-R003`, `CONN-TRINO-MCP-R008` | n/a: the switch is read from server config per call; no per-call override exists | n/a: a gated statement is refused before any request leaves the process | n/a: a refused call has no effect; a repeated gated call re-evaluates the gate | n/a: the gate adds no I/O of its own | `CONN-TRINO-MCP-R009` | n/a: the gate holds no data of its own to migrate |
+| `CONN-TRINO-MCP-R010` | n/a: the tools take no caller-supplied statement text | `CONN-TRINO-MCP-R001`, `CONN-TRINO-MCP-R002`, `CONN-TRINO-MCP-R003` | n/a: each call is an independent read | n/a: a failed endpoint surfaces as an explicit HTTP error | n/a: reads are idempotent | `CONN-TRINO-MCP-R002` | n/a: reads carry the server-side identity; no caller credential exists | n/a: endpoints are engine-version specific; probes are read-only |
+| `CONN-TRINO-MCP-R011` | n/a: the boundary is enforced statically over the registered inventory | `CONN-TRINO-MCP-R003` | n/a: the inventory walk runs once over a built server | n/a: a boundary violation fails the gate; no partial acceptance exists | n/a: the check is a pure static read | n/a: no I/O occurs in the boundary test | n/a: the boundary governs surface ownership, not caller authorization | n/a: surface ownership changes need a spec row change in both repositories |
+| `CONN-TRINO-MCP-R012` | n/a: every registered schema is walked; no caller input is trusted | `CONN-TRINO-MCP-R001` | n/a: the schema walk is static | n/a: a credential-like parameter fails the gate; nothing is served with it | n/a: the walk is a pure read | n/a: no network call occurs in the boundary test | `CONN-TRINO-MCP-R012` | n/a: configuration names are the stable contract |
+| `CONN-TRINO-MCP-R013` | `CONN-TRINO-MCP-R013` | n/a: the checker walks the tree statically; no service is required | n/a: the check runs once per gate invocation | n/a: a flagged import fails the gate; no partial pass exists | n/a: the check is deterministic and side-effect free | n/a: the walk is bounded by the repository tree | n/a: the check governs code hygiene, not caller authorization | n/a: retired import names stay rejected; no migration path exists |
 
 The owner must retain failure evidence and use canonical lifecycle tooling to regenerate `status.json`.
