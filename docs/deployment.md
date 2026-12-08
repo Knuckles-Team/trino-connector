@@ -10,14 +10,17 @@ index. The build copies the complete `trino_mcp/` directory, including generated
 tool schema contracts, prompts, skills, ontology and connector data. Runtime images
 contain the installed package; source tooling remains outside the final stage.
 
-Use an exact reviewed commit as the build context:
+Use an exact reviewed commit as the build context. The Dockerfile is rendered at
+build time by the shared `connector-render` command and is never committed; for a
+local build, render it into `docker/` first, then build from the rendered tree:
 
 ```bash
 SOURCE_COMMIT=$(git rev-parse --verify 'HEAD^{commit}')
-git archive --format=tar "$SOURCE_COMMIT" | docker build \
-  --file docker/Dockerfile --target mcp \
+pipelines-connector render --out docker/
+docker build \
+  --target mcp \
   --label "org.opencontainers.image.revision=$SOURCE_COMMIT" \
-  --tag trino-mcp:mcp-local -
+  --tag trino-mcp:mcp-local docker/
 ```
 
 The shared
@@ -128,6 +131,10 @@ must use direct TLS or an explicitly trusted TLS-terminating ingress and an exac
 
 ## Docker Compose
 
+The compose file is rendered at build time by the shared `connector-render`
+command and is never committed; render it first, then bring the stack up:
+
 ```bash
+pipelines-connector render --out docker/
 docker compose -f docker/mcp.compose.yml up -d      # MCP server only
 ```

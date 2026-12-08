@@ -34,10 +34,10 @@
       "url": "https://knuckles-team.github.io/trino-mcp/installation/"
     },
     {
-      "bytes": 4574,
+      "bytes": 4744,
       "canonical_url": "https://knuckles-team.github.io/trino-mcp/deployment/",
       "markdown_url": "https://knuckles-team.github.io/trino-mcp/deployment/index.md",
-      "sha256": "5ea57bb1e71a0a5ad3cc2245b34d42f08f41971f1ab3880a2fc70cad1e035a41",
+      "sha256": "c8faed397edc24166f34ebd47276ef3fdd2416982201ee02b4137bd37568efd8",
       "source": "docs/deployment.md",
       "url": "https://knuckles-team.github.io/trino-mcp/deployment/"
     },

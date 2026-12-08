@@ -27,8 +27,8 @@ flowchart LR
 
 ## Interfaces and live integration path
 
-`trino_mcp/mcp_server.py` exposes `build_server` and the console entry point.
-`get_mcp_instance` calls `create_mcp_server`, `register_tool_surface`, and the package tool registrars.
+`trino_mcp/__init__.py` declares the one `scion_sdk.connector.Connector`; the console entry point `scion_sdk.cli:serve` resolves and serves it.
+The SDK's `build_server` calls `create_mcp_server`, `register_tool_surface`, and the package tool registrars bound on `trino_mcp/mcp_server.py`.
 `trino_mcp/mcp/mcp_trino.py` routes the twelve Trino operations through `get_client`, the API client, and the statement guard.
 `trino_mcp/statement_guard.py` classifies every statement READ / WRITE / DDL / ADMIN and fails closed on ambiguity.
 `trino_mcp/auth.py` resolves references only when a caller requests a client.

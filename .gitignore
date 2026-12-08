@@ -101,3 +101,7 @@ trace.txt
 # against its own tracked lock instead of the outer ecosystem workspace. Never
 # tracked.
 .uv-workspace-siblings/
+
+# Spec status is computed by the lifecycle tooling, never committed (the
+# spec gate fails on a tracked status.json).
+specs/*/status.json

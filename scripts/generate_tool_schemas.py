@@ -27,6 +27,7 @@ sys.path.insert(0, str(ROOT))
 
 try:
     from fastmcp import Client
+    from scion_sdk.connector import build_server
     from scion_sdk.manifest.live_contract import validate_live_tool_contract
     from scion_sdk.manifest.presets import ToolPreset
     from scion_sdk.manifest.tool_schema import (
@@ -34,8 +35,6 @@ try:
         canonical_input_schema,
         canonical_output_schema,
     )
-
-    from trino_mcp.mcp_server import build_server
 except ImportError as exc:
     raise SystemExit(
         "Install this project's declared dependencies before generating schemas"
@@ -94,7 +93,8 @@ def _require_packaged_content() -> None:
 
 async def generate(check: bool) -> None:
     _require_packaged_content()
-    async with Client(build_server(command_args=["--transport", "stdio"])) as client:
+    _, server = build_server("trino_mcp", command_args=["--transport", "stdio"])
+    async with Client(server) as client:
         tools = await client.list_tools()
     contracts = {}
     for tool in tools:

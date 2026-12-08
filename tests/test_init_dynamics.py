@@ -22,4 +22,4 @@ def test_submodules_are_not_shadowed_by_exposed_members():
 
     assert isinstance(module, type(sys))
     assert module.__name__ == "trino_mcp.mcp_server"
-    assert hasattr(module, "build_server")
+    assert hasattr(module, "register_trino_tools")

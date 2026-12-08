@@ -166,10 +166,12 @@ it is documentation-only and is never contacted by the generator.
 <!-- MCP-CONFIG-EXAMPLES:END -->
 
 Container builds install this checkout, so the connector need not be published first.
-Run from the repository root:
+The container files are rendered at build time by the shared `connector-render`
+command (`pipelines-connector render`); they are never committed. Build from the
+rendered tree:
 
 ```bash
-docker build --file docker/Dockerfile --target mcp -t trino-mcp:mcp-local .
+docker build --target mcp -t example/trino-mcp:mcp docker/
 ```
 
 Deploy reviewed images by digest (`trino-mcp@sha256:<digest>`) and include

@@ -57,3 +57,22 @@ for module_name, extra_name in OPTIONAL_MODULES.items():
         globals()[f"_{extra_name.upper()}_AVAILABLE"] = False
 
 __all__.extend(["_MCP_AVAILABLE"])
+
+from scion_sdk.connector import Connector
+
+from trino_mcp.mcp_server import readiness
+
+#: The one declared connector identity: the fleet name (SCION-CONNECTOR-CONTROL-R071).
+#: The SDK serves it (``scion_sdk.cli:serve``); the tools bind through the
+#: ``register_trino_tools`` registrar on ``trino_mcp.mcp_server``.
+connector = Connector(
+    tools="trino_mcp.mcp_server",
+    instructions=(
+        "Trino query-engine connector: catalog browse, bounded read-only "
+        "queries with cursor lifecycle, confirm-gated WRITE/DDL submission, "
+        "and cluster information."
+    ),
+    readiness=readiness,
+)
+
+__all__.append("connector")

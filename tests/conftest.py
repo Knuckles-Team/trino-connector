@@ -69,8 +69,9 @@ def trino_tool_server(monkeypatch):
     vendor client factory is swapped for one bound to an httpx.MockTransport
     whose handler the test controls through ``state["handler"]``.
     """
+    from scion_sdk.connector import build_server
+
     import trino_mcp.auth as auth_module
-    from trino_mcp.mcp_server import build_server
 
     state = {"handler": None, "clients": []}
 
@@ -101,7 +102,7 @@ def trino_tool_server(monkeypatch):
     monkeypatch.setenv("TRINO_MCP_ALLOW_WRITES", "false")
     monkeypatch.setattr("sys.argv", ["trino-mcp"])
     auth_module.close_client()
-    server = build_server(command_args=["--transport", "stdio"])
+    _, server = build_server("trino_mcp", command_args=["--transport", "stdio"])
     yield server, state
     auth_module.close_client()
     for client in state["clients"]:

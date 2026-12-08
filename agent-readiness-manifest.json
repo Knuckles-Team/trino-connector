@@ -45,7 +45,7 @@
       "artifact_sha256": "ae01f3e6fe00a0b1bd1e82e2e8efde185b94f164dfab510e987c7721cec5d925",
       "http_transport": "true",
       "source": "trino_mcp/mcp_server.py",
-      "source_sha256": "7cf54c1ebe978ddf808e5643581181a70bbe265ec14701bcd03cc56a29e907f8"
+      "source_sha256": "ee346b2d86fc8a7b3a4d256ce93c16ca80a7a62e5819bf9579da16e66cf0714e"
     }
   },
   "content_signals": {
@@ -98,8 +98,8 @@
         "source": "docs/installation.md"
       },
       {
-        "bytes": 4574,
-        "sha256": "5ea57bb1e71a0a5ad3cc2245b34d42f08f41971f1ab3880a2fc70cad1e035a41",
+        "bytes": 4744,
+        "sha256": "c8faed397edc24166f34ebd47276ef3fdd2416982201ee02b4137bd37568efd8",
         "source": "docs/deployment.md"
       },
       {
