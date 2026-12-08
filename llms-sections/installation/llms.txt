@@ -1,0 +1,10 @@
+# trino-mcp — Installation
+
+> Current documentation index generated from the exact MkDocs navigation.
+> Capability and content-use claims are operator-scoped and provenance-bound.
+
+## Installation
+
+- [Installation](https://knuckles-team.github.io/trino-mcp/installation/) — trino-mcp is a standard Python package and a prebuilt container image.
+
+Standards maturity and scope: [root documentation index](../../llms.txt).

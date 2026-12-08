@@ -1,0 +1,27 @@
+INHERIT: .pipeline-theme/templates/mkdocs-theme/base.mkdocs.yml
+site_name: "trino-mcp"
+site_description: "Trino Mcp API + MCP Server"
+site_url: "https://knuckles-team.github.io/trino-mcp/"
+repo_name: "Knuckles-Team/trino-mcp"
+repo_url: "https://github.com/Knuckles-Team/trino-mcp"
+edit_uri: "edit/main/docs/"
+copyright: "Copyright &copy; Knuckles-Team — MIT licensed"
+
+plugins:
+  - search
+
+extra:
+  ecosystem:
+    current: "trino-mcp"
+
+nav:
+  - Home: index.md
+  - Overview: overview.md
+  - Architecture: architecture.md
+  - Installation: installation.md
+  - Deployment: deployment.md
+  - Usage (API / CLI / MCP): usage.md
+  - Backing Platform (Trino Mcp): platform.md
+  - Concepts: concepts.md
+  - Glossary: glossary.md
+  - Spec delivery: spec-delivery.md

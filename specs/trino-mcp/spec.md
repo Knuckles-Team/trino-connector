@@ -1,0 +1,100 @@
+# CONN-TRINO-MCP — Trino query-engine connector
+
+Owner: trino-mcp. Cross-repo IDs: none. The fleet's generic SQL surface is owned by
+sql-mcp under the `CONN-SQL-MCP-` prefix; this repository owns the Trino-specific
+surface and the boundary is recorded as `CONN-TRINO-MCP-R011`.
+
+## Delivery mapping
+
+Component: Connector integration
+References: [Connector SDK](https://github.com/Knuckles-Team/scion-sdk/tree/main/specs)
+Code: ../../trino_mcp/auth.py ../../trino_mcp/api/api_client_base.py ../../trino_mcp/api/api_client_trino.py ../../trino_mcp/statement_guard.py ../../tests/test_auth.py ../../tests/test_api_wrapper.py ../../trino_mcp/mcp_server.py ../../trino_mcp/mcp/mcp_trino.py ../../trino_mcp/kg_ingest.py ../../tests/test_trino_mcp_validation.py ../../tests/test_kg_ingest.py ../../tests/test_statement_guard.py ../../tests/test_write_gate.py ../../scripts/generate_tool_schemas.py
+
+## User Scenarios & Testing
+
+### User Story 1 - Governed Trino access (Priority: P1)
+
+As a platform operator, I want agents to reach Trino through one governed boundary,
+so that credentials, transport limits, and write authority stay server-side and every
+operation is a typed, testable tool.
+
+**Acceptance Scenarios**:
+
+1. **Given** a server configured with `TRINO_MCP_*` settings, **When** a caller invokes any tool, **Then** the client is built from the server-side identity and the call stays inside the origin, TLS, deadline, and response-size limits.
+2. **Given** the served connector package, **When** the console script starts, **Then** the server exposes the twelve typed tools plus the packaged prompts, skills, ontology, and manifest.
+3. **Given** the repository tree, **When** the contract gate runs, **Then** retired imports and retired settings are rejected before any code runs.
+
+### User Story 2 - A safe distributed-SQL surface (Priority: P2)
+
+As an analyst, I want to browse federated catalogs and run read-only queries with a
+visible lifecycle, so that I can explore data without being able to mutate it by accident.
+
+**Acceptance Scenarios**:
+
+1. **Given** a validated catalog identifier, **When** a caller browses schemas, tables, columns, or statistics, **Then** the tool returns the rows from the metadata catalogs and `information_schema`, with identifiers rejected before any request.
+2. **Given** a READ statement, **When** a caller runs `trino_run_query`, **Then** the connector polls the statement cursor to a terminal state inside the row cap and deadline, and reports in-band and HTTP errors sanitized.
+3. **Given** a WRITE or DDL statement, **When** a caller submits it through `trino_run_statement`, **Then** it is refused unless the call carries `confirm=true` and the server-side `TRINO_MCP_ALLOW_WRITES` switch is enabled.
+
+### User Story 3 - Cluster introspection (Priority: P3)
+
+As an operator, I want server, node, and query-state visibility, so that I can verify
+the engine standing behind the connector without leaving the served surface.
+
+**Acceptance Scenarios**:
+
+1. **Given** a reachable coordinator, **When** a caller invokes the cluster tools, **Then** the tool returns the `/v1/info` server identity, the node census from `system.runtime.nodes`, or the composed cluster summary.
+
+## Edge Cases
+
+- A non-READ statement on the read path is refused before submission (`STATEMENT_NOT_READ`).
+- Multi-statement payloads, empty statements, and unclassifiable input are refused by the classifier; keywords hidden in literals, quoted identifiers, or comments cannot steer the class.
+- In-band Trino error objects carry Java stack text; the connector sanitizes and bounds them, and stack text never leaves the process.
+- Redirects, off-origin requests, and TLS-verification downgrades are refused by the bounded transport.
+- A status or cancel call for an unknown or already-terminal query id reports not-found instead of failing opaquely.
+- A missing `TRINO_MCP_BASE_URL` or `TRINO_MCP_USER` fails client construction before any request leaves the process.
+- A response without a content length is still bounded by the streaming response cap.
+
+## Requirements
+
+- **FR-001**: The connector resolves credential references server-side at client construction; tool parameters never carry credentials. Rows: `CONN-TRINO-MCP-R001`, `CONN-TRINO-MCP-R012`.
+- **FR-002**: Every request and response passes the bounded transport: origin, TLS, deadline, redirect, and response-size limits. Rows: `CONN-TRINO-MCP-R002`.
+- **FR-003**: The served server exposes the twelve typed tools through the SDK server factory and the package registrar. Rows: `CONN-TRINO-MCP-R003`.
+- **FR-004**: The server publishes packaged prompts, skills, ontology, and its manifest through native MCP primitives. Rows: `CONN-TRINO-MCP-R004`.
+- **FR-005**: Authorized source observations are mapped to typed changes and submitted through the shared ingest service. Rows: `CONN-TRINO-MCP-R005`.
+- **FR-006**: Read-only browse operations cover catalogs, schemas, tables, columns, and statistics with validated identifiers. Rows: `CONN-TRINO-MCP-R006`.
+- **FR-007**: Read queries run under a bounded row and deadline envelope with cursor polling, status, and confirm-gated cancel. Rows: `CONN-TRINO-MCP-R007`.
+- **FR-008**: Every statement classifies as exactly one of READ, WRITE, DDL, or ADMIN, failing closed on ambiguity. Rows: `CONN-TRINO-MCP-R008`.
+- **FR-009**: WRITE and DDL submission requires explicit `confirm=true` plus the server-side `TRINO_MCP_ALLOW_WRITES` switch; the switch is never a per-call override. Rows: `CONN-TRINO-MCP-R009`.
+- **FR-010**: Read-only cluster tools report server info, the node census, and a composed cluster summary. Rows: `CONN-TRINO-MCP-R010`.
+- **FR-011**: This package owns the Trino-specific surface; the generic SQL surface stays with sql-mcp and no cross-import exists. Rows: `CONN-TRINO-MCP-R011`.
+- **FR-012**: The repository statically rejects retired connector imports and retired settings. Rows: `CONN-TRINO-MCP-R013`.
+
+## Success Criteria
+
+- **SC-001**: The bound test suite passes with a mocked transport, with no test reaching a live engine. Rows: `CONN-TRINO-MCP-R002`, `CONN-TRINO-MCP-R006`, `CONN-TRINO-MCP-R007`.
+- **SC-002**: Every served tool schema is free of credential-like parameters under a full schema walk. Rows: `CONN-TRINO-MCP-R012`.
+- **SC-003**: No WRITE or DDL statement reaches the wire without both gates; the adversarial classifier corpus rejects every ambiguous payload. Rows: `CONN-TRINO-MCP-R008`, `CONN-TRINO-MCP-R009`.
+- **SC-004**: The live tool contracts and packaged content inventory validate under the schema check without invoking vendor operations. Rows: `CONN-TRINO-MCP-R003`, `CONN-TRINO-MCP-R004`.
+
+## Assumptions
+
+- The target engine is Trino 476; wire facts were pinned against a live coordinator (see [research.md](research.md)).
+- The SDK bounded client replaces the official Trino client; no direct vendor dependency is introduced.
+- Deployment, credential issuance, and engine administration are owned outside this repository.
+
+## Non-goals
+
+This specification grants no service access, credential creation, deployment, or approval exception.
+The connector must not implement a graph engine, independent policy authority, or duplicate SDK runtime.
+The connector must not duplicate the fleet's generic SQL surface.
+
+## Why a new spec
+
+The scaffold emits the repository's first capability specification.
+No existing specification occurs in this newly generated source tree.
+An existing repository must reconcile this capability with its current owner before adopting the generated files.
+
+## Specification set
+
+See [requirements.md](requirements.md), [plan.md](plan.md), and [test-spec.md](test-spec.md).
+Existing test references identify verification targets. They do not establish delivery.
