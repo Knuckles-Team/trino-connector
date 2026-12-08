@@ -1,0 +1,12 @@
+{
+  "experimental": true,
+  "schema_version": "mcp-server-card/v1-experimental",
+  "server": {
+    "name": "trino-mcp"
+  },
+  "source": "docs/capabilities/mcp.json",
+  "transports": [
+    "streamable-http",
+    "sse"
+  ]
+}

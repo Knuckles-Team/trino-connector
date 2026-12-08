@@ -1,0 +1,171 @@
+{
+  "applicability": {
+    "access_policy": true,
+    "capabilities": true,
+    "content": true,
+    "deployment": false,
+    "discoverability": true,
+    "errors": true,
+    "measurement": false,
+    "provenance": true
+  },
+  "budgets": {
+    "curated_chars": 24000,
+    "full_chars": 0,
+    "full_effective_chars": 0,
+    "full_requested": false,
+    "summary_chars": 800
+  },
+  "capabilities": {
+    "a2a": {
+      "applicable": false
+    },
+    "api": {
+      "applicable": true,
+      "artifact": "docs/capabilities/api.json"
+    },
+    "mcp": {
+      "applicable": true,
+      "artifact": "docs/capabilities/mcp.json"
+    },
+    "skills": {
+      "applicable": true,
+      "path": "trino_mcp/skills"
+    }
+  },
+  "capability_evidence": {
+    "api": {
+      "artifact": "docs/capabilities/api.json",
+      "artifact_sha256": "7fb1f9520b1c34b31f191c93816302bb7b27f28aecadd42bc728c6d112a3d2a4",
+      "source": "trino_mcp/api/__init__.py",
+      "source_sha256": "88f474908390ba15e7d2370d8832311f5bde3c8940e5303fc7ec483eeaff4026"
+    },
+    "mcp": {
+      "artifact": "docs/capabilities/mcp.json",
+      "artifact_sha256": "ae01f3e6fe00a0b1bd1e82e2e8efde185b94f164dfab510e987c7721cec5d925",
+      "http_transport": "true",
+      "source": "trino_mcp/mcp_server.py",
+      "source_sha256": "7cf54c1ebe978ddf808e5643581181a70bbe265ec14701bcd03cc56a29e907f8"
+    }
+  },
+  "content_signals": {
+    "policy": "unset"
+  },
+  "generated": [
+    "llms.txt",
+    "llms-sections/home/llms.txt",
+    "llms-sections/overview/llms.txt",
+    "llms-sections/architecture/llms.txt",
+    "llms-sections/installation/llms.txt",
+    "llms-sections/deployment/llms.txt",
+    "llms-sections/usage-api-cli-mcp/llms.txt",
+    "llms-sections/backing-platform-trino-mcp/llms.txt",
+    "llms-sections/concepts/llms.txt",
+    "llms-sections/glossary/llms.txt",
+    "llms-sections/spec-delivery/llms.txt",
+    "markdown-mirror-manifest.json",
+    ".well-known/agent-skills.json",
+    ".well-known/api-catalog",
+    ".well-known/mcp-server-card.json"
+  ],
+  "generator_version": "1.0.0",
+  "project": {
+    "kind": "package",
+    "name": "trino-mcp"
+  },
+  "provenance": {
+    "applicability_sha256": "f0aa146d7754c699f4c3d8d1b64d00956f8e17cfd592c04f7018b651851b3058",
+    "mkdocs_sha256": "20e360de040c46f00b163a037faf22e8b9f4797b0240eebf27fb8bde4989c821",
+    "pages": [
+      {
+        "bytes": 1778,
+        "sha256": "e2b91ec1f3f9bf24c083af2e3d613255e48f9c099bbde430536712b0d30a88a4",
+        "source": "docs/index.md"
+      },
+      {
+        "bytes": 2032,
+        "sha256": "cd61cb4ba7be291be403d3875339c101eb0592d6115c9349d4854967a16a7e4f",
+        "source": "docs/overview.md"
+      },
+      {
+        "bytes": 2400,
+        "sha256": "41ecdd92e09261d44d5e8907eeb4670031b2002d240f2b40e2ae5acce9e15880",
+        "source": "docs/architecture.md"
+      },
+      {
+        "bytes": 723,
+        "sha256": "627004d310fcd2d5b09b09d2bd6bc83f81879b72f8df0dcffd8a1bff7fceda43",
+        "source": "docs/installation.md"
+      },
+      {
+        "bytes": 4574,
+        "sha256": "5ea57bb1e71a0a5ad3cc2245b34d42f08f41971f1ab3880a2fc70cad1e035a41",
+        "source": "docs/deployment.md"
+      },
+      {
+        "bytes": 1759,
+        "sha256": "13aa17917ef80ec2c21d352ccb5cebe5b297601d8a2903477d04126cba6c564c",
+        "source": "docs/usage.md"
+      },
+      {
+        "bytes": 709,
+        "sha256": "b6652dec70212483002cde4bf3ae48dd2361c88c51c5b532037c692e0f837900",
+        "source": "docs/platform.md"
+      },
+      {
+        "bytes": 1828,
+        "sha256": "029fc46bb70753cc5390a0e6069fb3a0b2dafcc9993086988113bcc761f503cd",
+        "source": "docs/concepts.md"
+      },
+      {
+        "bytes": 1643,
+        "sha256": "0c01322fff633a1d420fa3b0f4ee246124802f6b33bb0d4827b5d12fb9b56e09",
+        "source": "docs/glossary.md"
+      },
+      {
+        "bytes": 1122,
+        "sha256": "8ef97d913fa6255b63d4d43610d19f3a3facd4e7402a67c6385ef19a32e2e0a6",
+        "source": "docs/spec-delivery.md"
+      }
+    ],
+    "url_contract": "mkdocs-static/v2"
+  },
+  "schema_version": "agent-readiness/v1",
+  "standards": [
+    {
+      "id": "RFC 3986",
+      "kind": "rfc",
+      "level": "normative"
+    },
+    {
+      "id": "RFC 9264",
+      "kind": "rfc",
+      "level": "normative"
+    },
+    {
+      "id": "RFC 9727",
+      "kind": "rfc",
+      "level": "normative"
+    },
+    {
+      "id": "RFC 8414",
+      "kind": "rfc",
+      "level": "normative"
+    },
+    {
+      "id": "RFC 9728",
+      "kind": "rfc",
+      "level": "normative"
+    },
+    {
+      "id": "Agent Documentation Standard vNext",
+      "kind": "draft",
+      "level": "draft"
+    },
+    {
+      "id": "Concept IDs and AGENTS",
+      "kind": "convention",
+      "level": "advisory"
+    }
+  ]
+}

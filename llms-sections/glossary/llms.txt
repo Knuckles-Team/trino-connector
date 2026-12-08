@@ -1,0 +1,10 @@
+# trino-mcp — Glossary
+
+> Current documentation index generated from the exact MkDocs navigation.
+> Capability and content-use claims are operator-scoped and provenance-bound.
+
+## Glossary
+
+- [Glossary](https://knuckles-team.github.io/trino-mcp/glossary/) — The browser operator experience for working with agents and their runtime. Graph OS hosts it as a composed service.
+
+Standards maturity and scope: [root documentation index](../../llms.txt).

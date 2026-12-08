@@ -1,0 +1,208 @@
+# Trino Mcp
+
+![GitHub Repo stars](https://img.shields.io/github/stars/Knuckles-Team/trino-mcp)
+![GitHub forks](https://img.shields.io/github/forks/Knuckles-Team/trino-mcp)
+![GitHub contributors](https://img.shields.io/github/contributors/Knuckles-Team/trino-mcp)
+![GitHub license](https://img.shields.io/github/license/Knuckles-Team/trino-mcp)
+![GitHub last commit (by committer)](https://img.shields.io/github/last-commit/Knuckles-Team/trino-mcp)
+![GitHub pull requests](https://img.shields.io/github/issues-pr/Knuckles-Team/trino-mcp)
+![GitHub closed pull requests](https://img.shields.io/github/issues-pr-closed/Knuckles-Team/trino-mcp)
+![GitHub issues](https://img.shields.io/github/issues/Knuckles-Team/trino-mcp)
+![GitHub top language](https://img.shields.io/github/languages/top/Knuckles-Team/trino-mcp)
+![GitHub language count](https://img.shields.io/github/languages/count/Knuckles-Team/trino-mcp)
+![GitHub repo size](https://img.shields.io/github/repo-size/Knuckles-Team/trino-mcp)
+![GitHub repo file count (file type)](https://img.shields.io/github/directory-file-count/Knuckles-Team/trino-mcp)
+![PyPI - Version](https://img.shields.io/pypi/v/trino-mcp)
+![PyPI - Downloads](https://img.shields.io/pypi/dd/trino-mcp)
+![PyPI - License](https://img.shields.io/pypi/l/trino-mcp)
+![PyPI - Wheel](https://img.shields.io/pypi/wheel/trino-mcp)
+![PyPI - Implementation](https://img.shields.io/pypi/implementation/trino-mcp)
+![MCP Server](https://badge.mcpx.dev?type=server 'MCP Server')
+
+Trino query-engine connector: catalog browse, distributed-query lifecycle, and
+cluster information for Trino, exposed as typed MCP tools with a
+statement-classifier write guard.
+
+The [documentation site](https://knuckles-team.github.io/trino-mcp/) contains the
+full API, deployment, security, and operational reference. This README is the concise
+entry point for installation and the supported runtime surfaces.
+
+## Overview
+
+`trino-mcp` is a typed provider package for the agent ecosystem. It wraps the
+Trino HTTP statement API (`/v1/statement`) as one typed tool per operation and
+serves them through a governed MCP entry point. Configuration uses runtime
+credential references; resolved credentials and private endpoints are never
+committed.
+
+## Key capabilities
+
+- **Typed tool surface** — every operation is one tool with explicit, typed
+  parameters; results and failures are bounded, sanitized dictionaries.
+- **Statement-classifier write guard** — every statement is classified READ /
+  WRITE / DDL / ADMIN before submission; writes and DDL require both an
+  explicit `confirm=true` and the server-side `TRINO_MCP_ALLOW_WRITES`
+  switch (default off).
+- **One package, shared policy** — authentication, telemetry, and error
+  handling follow the `scion-sdk` connector contracts.
+- **Graph-ready content** — skills, prompts, ontology, and connector presets
+  are packaged as discoverable data for the epistemic graph.
+- **Operational safety** — TLS profiles, bounded responses, row/timeout caps,
+  origin pinning on every pagination hop, and immutable container references
+  are part of the deployment contract.
+
+## Boundary with sql-mcp
+
+`sql-mcp` remains the fleet's dialect-generic SQL connector. `trino-mcp` owns
+the Trino-specific surface only: Trino catalog/schema/table browse, the
+distributed-query lifecycle (Trino query ids, cursor pagination,
+`system.runtime` state), and cluster/node information. The two packages do
+not import or wrap each other; the boundary is a specification row
+(`CONN-TRINO-MCP-R011`) verified by `tests/test_sql_mcp_boundary.py`.
+
+## Quick start
+
+Install the package and run its generated entry points:
+
+```bash
+python -m pip install "trino-mcp[mcp]"
+trino-mcp
+```
+
+For an on-demand run, use `uvx`:
+
+```bash
+uvx --from "trino-mcp[mcp]" trino-mcp
+```
+
+The networked server binds to loopback by default:
+
+```bash
+trino-mcp --transport streamable-http --host 127.0.0.1 --port 8000
+```
+
+## Architecture
+
+The provider keeps the boundary between transport and domain code explicit:
+
+```text
+client → MCP entry point → typed tool module → API client → provider
+                                  └── skills, prompts, ontology, connector presets
+```
+
+The MCP surface is one typed tool per operation — no action router, no JSON
+blob parameters. Regenerate `schemas/mcp_tools.json` with
+`python scripts/generate_tool_schemas.py` after changing a tool contract, and
+keep the examples below aligned with that schema.
+
+<!-- MCP-TOOLS-TABLE:START -->
+
+| Tool | Purpose |
+|---|---|
+| `trino_list_catalogs` | List every catalog the coordinator serves |
+| `trino_list_schemas` | List the schemas inside one catalog |
+| `trino_list_tables` | List the tables and views of one schema |
+| `trino_describe_table` | Describe one table's columns |
+| `trino_show_stats` | Show the column statistics Trino holds for one table |
+| `trino_run_query` | Run one READ statement with a bounded rows/timeout envelope |
+| `trino_query_status` | Report one query's runtime state and timings |
+| `trino_cancel_query` | Cancel one running query (confirm-gated) |
+| `trino_run_statement` | Submit one gated WRITE/DDL statement (confirm + server switch) |
+| `trino_server_info` | Report the coordinator's server identity |
+| `trino_list_nodes` | List the cluster's nodes |
+| `trino_cluster_summary` | Summarize server identity, nodes, and query-state census |
+
+<!-- MCP-TOOLS-TABLE:END -->
+
+## MCP configuration
+
+The server supports local `stdio` and authenticated `streamable-http` deployments.
+Keep endpoint, credential, selector, and TLS references in SDK configuration; do not put
+resolved values in client configuration.
+
+```json
+{
+  "mcpServers": {
+    "trino-mcp": {
+      "command": "trino-mcp",
+      "args": [],
+      "env": {
+        "TRINO_MCP_BASE_URL": "https://trino.example.invalid",
+        "TRINO_MCP_USER": "service-account",
+        "TRINO_MCP_TOKEN_REF": "<env://TRINO_MCP_TOKEN>",
+        "TRINO_MCP_ALLOW_WRITES": "false"
+      }
+    }
+  }
+}
+```
+
+For a networked deployment, use an authenticated TLS ingress and keep the allowlist in
+`MCP_ALLOWED_HOSTS`. A configured remote example is `https://service.example.invalid/mcp`;
+it is documentation-only and is never contacted by the generator.
+
+<!-- MCP-CONFIG-EXAMPLES:START -->
+
+```json
+{
+  "mcpServers": {
+    "trino-mcp": {
+      "command": "trino-mcp",
+      "args": ["--transport", "streamable-http", "--port", "8000"],
+      "env": {
+        "TRANSPORT": "streamable-http",
+        "HOST": "127.0.0.1",
+        "PORT": "8000",
+        "TRINO_MCP_BASE_URL": "https://trino.example.invalid",
+        "TRINO_MCP_USER": "service-account",
+        "TRINO_MCP_TOKEN_REF": "<env://TRINO_MCP_TOKEN>",
+        "TRINO_MCP_ALLOW_WRITES": "false"
+      }
+    }
+  }
+}
+```
+
+<!-- MCP-CONFIG-EXAMPLES:END -->
+
+Container builds install this checkout, so the connector need not be published first.
+Run from the repository root:
+
+```bash
+docker build --file docker/Dockerfile --target mcp -t trino-mcp:mcp-local .
+```
+
+Deploy reviewed images by digest (`trino-mcp@sha256:<digest>`) and include
+`--cap-drop=ALL` in the runtime policy. The [deployment guide](https://knuckles-team.github.io/trino-mcp/deployment/)
+contains the complete transport and container examples.
+
+## Documentation
+
+Use the [Pages documentation](https://knuckles-team.github.io/trino-mcp/) for
+installation details, API capabilities, deployment profiles, platform integration,
+and the concept registry. The concise local references remain available at:
+
+- [Installation](docs/installation.md)
+- [Usage](docs/usage.md)
+- [Deployment](docs/deployment.md)
+- [Platform](docs/platform.md)
+- [Concept registry](docs/concepts.md)
+
+## Development
+
+Create an isolated branch, install the test extra, and run the complete local gate:
+
+```bash
+uv sync --extra test
+pytest tests -q
+pre-commit run --all-files
+```
+
+Keep MCP examples and environment documentation aligned with the implemented settings.
+Add focused positive and adversarial tests for every behavior change. See
+`AGENTS.md` for the current module ownership and release checks.
+
+## License
+
+This project is distributed under the MIT license. See [LICENSE](LICENSE) for the
+complete terms.

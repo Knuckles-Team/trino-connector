@@ -1,0 +1,10 @@
+# trino-mcp — Concepts
+
+> Current documentation index generated from the exact MkDocs navigation.
+> Capability and content-use claims are operator-scoped and provenance-bound.
+
+## Concepts
+
+- [Concepts](https://knuckles-team.github.io/trino-mcp/concepts/) — > Prefix: CONCEPT:TRINO- > Version: 0.2.0 > Bridge: CONCEPT:ECO-4.0 (Unified Toolkit Ingestion)
+
+Standards maturity and scope: [root documentation index](../../llms.txt).

@@ -1,0 +1,47 @@
+{
+  "connector": "trino-mcp",
+  "ontology_source": "trino",
+  "schema_version": "1",
+  "resources": [
+    {
+      "name": "TrinoResource"
+    },
+    {
+      "name": "Document"
+    },
+    {
+      "name": "MediaAsset"
+    }
+  ],
+  "identity": {
+    "id_field": {
+      "TrinoResource": "id"
+    },
+    "title_field": {
+      "TrinoResource": "name"
+    }
+  },
+  "schema_mappings": {
+    "TrinoResource": {
+      "fields": {
+        "name": "xsd:string"
+      }
+    }
+  },
+  "sync": [],
+  "provenance": {
+    "generated_by": "mcp-builder/scripts/scaffold_package.py",
+    "source_artifacts": [
+      "ontology/trino.ttl"
+    ],
+    "integrity": {
+      "algorithm": "sha256",
+      "hash": "a5bc0895a33796f54b8889931309211a5311dcc904696986f130052a89e8dfd0"
+    }
+  },
+  "review_todos": [
+    "Replace the starter resource mapping with the reviewed source model.",
+    "Declare real source presets and matching sync entries before certification.",
+    "Integrity is an ontology byte hash, not canonical RDF or release certification."
+  ]
+}

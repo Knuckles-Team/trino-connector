@@ -1,0 +1,10 @@
+# trino-mcp — Home
+
+> Current documentation index generated from the exact MkDocs navigation.
+> Capability and content-use claims are operator-scoped and provenance-bound.
+
+## Home
+
+- [Home](https://knuckles-team.github.io/trino-mcp/) — Trino query-engine connector built on the connector SDK — a typed, one-tool-per-operation MCP connector with a statement-classifier write guard.
+
+Standards maturity and scope: [root documentation index](../../llms.txt).
