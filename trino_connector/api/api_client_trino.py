@@ -142,15 +142,18 @@ class ApiClientTrino(ApiClientBase):
             transport=transport,
         )
         user = str(trino_user or "").strip()
-        if not user or len(user) > 256 or any(c in user for c in "\x00\r\n"):
+        if user and (len(user) > 256 or any(c in user for c in "\x00\r\n")):
             raise ValueError(
-                "TRINO_CONNECTOR_USER must be a non-empty Trino identity (max 256 "
+                "TRINO_CONNECTOR_USER must be a plain Trino identity (max 256 "
                 "characters, no control characters)"
             )
         # The Trino access identity travels as a protocol header, never as a
         # tool argument; X-Trino-Source attributes queries to this connector.
+        # The default mode leaves the identity optional: unset sends no
+        # X-Trino-User header, and every other mode requires one upstream.
         self.trino_user = user
-        self.session.headers["X-Trino-User"] = user
+        if user:
+            self.session.headers["X-Trino-User"] = user
         self.session.headers["X-Trino-Source"] = "trino-connector"
 
     # ------------------------------------------------------------------

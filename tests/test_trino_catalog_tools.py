@@ -307,14 +307,7 @@ def test_http_error_status_propagates(trino_client_factory):
         client.list_catalogs()
 
 
-def test_trino_user_required_and_header_safe():
-    with pytest.raises(ValueError):
-        ApiClientTrino(
-            "https://trino.test.invalid",
-            httpx.Auth(),
-            trino_user="  ",
-            transport=httpx.MockTransport(lambda request: httpx.Response(200, json={})),
-        )
+def test_trino_user_optional_and_header_safe():
     with pytest.raises(ValueError):
         ApiClientTrino(
             "https://trino.test.invalid",
@@ -322,3 +315,11 @@ def test_trino_user_required_and_header_safe():
             trino_user="bad\r\nX-Injected: 1",
             transport=httpx.MockTransport(lambda request: httpx.Response(200, json={})),
         )
+    client = ApiClientTrino(
+        "https://trino.test.invalid",
+        httpx.Auth(),
+        trino_user="  ",
+        transport=httpx.MockTransport(lambda request: httpx.Response(200, json={})),
+    )
+    assert client.trino_user == ""
+    assert "X-Trino-User" not in client.session.headers

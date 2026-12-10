@@ -25,7 +25,8 @@ confirm-gated, switch-gated write path enforced at the tool layer.
 
 ## As a CLI
 
-Configure `TRINO_CONNECTOR_BASE_URL`, `TRINO_CONNECTOR_USER` (the Trino access identity),
+Configure `TRINO_CONNECTOR_BASE_URL`, `TRINO_CONNECTOR_USER` (the Trino access identity;
+optional in `none` mode, required by every other mode),
 `TRINO_CONNECTOR_AUTH_MODE` (the outbound authentication scheme; `none` by default), and
 one SDK TLS profile selector through operator-provided settings, then run
 `trino-connector --transport stdio`.

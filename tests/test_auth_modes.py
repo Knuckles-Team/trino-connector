@@ -76,9 +76,7 @@ def _trino_request(mode_client):
     auth_module, state, _ = mode_client
     client = auth_module.get_client()
     assert client.list_catalogs() == {
-        "catalogs": [
-            {"name": "memory", "connector_id": None, "connector_name": None}
-        ]
+        "catalogs": [{"name": "memory", "connector_id": None, "connector_name": None}]
     }
     assert len(state["seen"]) == 1
     return state["seen"][0]
@@ -92,6 +90,18 @@ def test_none_mode_sends_no_authorization_header(mode_client):
     request = _trino_request(mode_client)
     assert "authorization" not in request.headers
     assert request.headers["x-trino-user"] == TRINO_TEST_USER
+    assert request.headers["x-trino-source"] == "trino-connector"
+
+
+@pytest.mark.spec("CONN-TRINO-CONNECTOR-R015")
+def test_none_mode_without_an_identity_sends_no_user_header(mode_client):
+    """The identity header is optional in the default mode: unset user, no header."""
+    auth_module, _, monkeypatch = mode_client
+    monkeypatch.delenv("TRINO_CONNECTOR_AUTH_MODE", raising=False)
+    monkeypatch.delenv("TRINO_CONNECTOR_USER")
+    request = _trino_request(mode_client)
+    assert "authorization" not in request.headers
+    assert "x-trino-user" not in request.headers
     assert request.headers["x-trino-source"] == "trino-connector"
 
 

@@ -15,10 +15,10 @@ Scaffold generated: 2026-12-07. This is not a release or delivery date.
 - Material-theme mkdocs documentation site (7 standard pages).
 - Full pre-commit quality gate and flat `tests/` structure.
 - Outbound authentication modes through `TRINO_CONNECTOR_AUTH_MODE` (default
-  `none`: no `Authorization` header); `basic`, `jwt`, `oauth2` client-credentials,
-  and `certificate` modes; `kerberos` refuses with a named code until implemented.
-  Per-caller delegation keeps precedence. Rows
-  `CONN-TRINO-CONNECTOR-R014` through `CONN-TRINO-CONNECTOR-R021`.
+  `none`: no `Authorization` header and an optional identity header); `basic`,
+  `jwt`, `oauth2` client-credentials, and `certificate` modes; `kerberos` refuses
+  with a named code until implemented. Per-caller delegation keeps precedence.
+  Rows `CONN-TRINO-CONNECTOR-R014` through `CONN-TRINO-CONNECTOR-R021`.
 
 ### Changed
 - Hard-cutover rename: distribution `trino-connector`, Python package

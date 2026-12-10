@@ -1,13 +1,13 @@
 """Resolve the configured authentication mode only when constructing a client.
 
-The Trino access identity (``TRINO_CONNECTOR_USER``) resolves server-side here;
-no MCP tool parameter can carry a credential or a caller identity. The
-authentication mode (``TRINO_CONNECTOR_AUTH_MODE``) selects the outbound
-credential scheme and defaults to ``none``: no Authorization header, only the
-Trino identity header. Per-caller delegation (``ENABLE_DELEGATION``) keeps
-precedence over the static mode. The write switch
-(``TRINO_CONNECTOR_ALLOW_WRITES``) is read by the tool layer at call time,
-never exposed as a per-call override.
+The Trino access identity (``TRINO_CONNECTOR_USER``) resolves server-side
+here; no MCP tool parameter can carry a credential or a caller identity.
+The authentication mode (``TRINO_CONNECTOR_AUTH_MODE``) selects the outbound
+credential scheme and defaults to ``none``: no Authorization header and an
+optional Trino identity header. Per-caller delegation
+(``ENABLE_DELEGATION``) keeps precedence over the static mode. The write
+switch (``TRINO_CONNECTOR_ALLOW_WRITES``) is read by the tool layer at call
+time, never exposed as a per-call override.
 
 Every mode refuses a misconfiguration with one named code
 (``auth_mode_unknown``, ``auth_config_incomplete``,
@@ -199,8 +199,9 @@ def get_client() -> ApiClientTrino:
     base_url = setting("TRINO_CONNECTOR_BASE_URL", "")
     if not base_url:
         raise ValueError("TRINO_CONNECTOR_BASE_URL is required")
-    trino_user = setting("TRINO_CONNECTOR_USER", "")
-    if not str(trino_user or "").strip():
+    mode = _auth_mode()
+    trino_user = str(setting("TRINO_CONNECTOR_USER", "") or "").strip()
+    if not trino_user and mode != "none":
         raise ValueError("TRINO_CONNECTOR_USER is required (the Trino access identity)")
     with ExitStack() as resources:
         tls = resolve_tls_profile("trino")
@@ -225,7 +226,7 @@ def get_client() -> ApiClientTrino:
             resources.callback(token_client.close)
             auth = DelegatedTokenAuth(delegation, http_client=token_client)
         else:
-            auth = _build_auth(_auth_mode(), tls, resources)
+            auth = _build_auth(mode, tls, resources)
         client = ApiClientTrino(
             base_url=base_url,
             auth=auth,

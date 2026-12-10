@@ -117,15 +117,15 @@ keep the examples below aligned with that schema.
 ## Authentication modes
 
 `TRINO_CONNECTOR_AUTH_MODE` selects the outbound credential scheme; it
-defaults to `none`. Every mode keeps the Trino access identity
-(`X-Trino-User`) and never takes a credential as a tool parameter.
-Misconfiguration refuses with one named code (`auth_mode_unknown`,
-`auth_config_incomplete`, `auth_mode_not_implemented`); a refusal never
-carries a resolved secret.
+defaults to `none`. The Trino access identity (setting `TRINO_CONNECTOR_USER`,
+header `X-Trino-User`) is optional in `none` mode and required in every other
+mode; no credential is ever taken as a tool parameter. Misconfiguration
+refuses with one named code (`auth_mode_unknown`, `auth_config_incomplete`,
+`auth_mode_not_implemented`); a refusal never carries a resolved secret.
 
 | Mode | Settings | Outbound headers |
 |---|---|---|
-| `none` (default) | — | none (identity headers only) |
+| `none` (default) | optional `TRINO_CONNECTOR_USER` | none (the identity header goes out only when `TRINO_CONNECTOR_USER` is set) |
 | `basic` | `TRINO_CONNECTOR_BASIC_USER_REF`, `TRINO_CONNECTOR_BASIC_PASSWORD_REF` | `Authorization: Basic …` |
 | `jwt` | `TRINO_CONNECTOR_JWT_REF` | `Authorization: Bearer …` |
 | `oauth2` | exactly one of `TRINO_CONNECTOR_OAUTH2_TOKEN_URL` / `TRINO_CONNECTOR_OAUTH2_ISSUER`, plus `TRINO_CONNECTOR_OAUTH2_CLIENT_ID`, `TRINO_CONNECTOR_OAUTH2_CLIENT_SECRET_REF`; optional `TRINO_CONNECTOR_OAUTH2_AUDIENCE`, `TRINO_CONNECTOR_OAUTH2_SCOPE` | `Authorization: Bearer …` from the client-credentials grant |
