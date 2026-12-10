@@ -14,7 +14,7 @@ name: Cross-platform coverage
 on:
   pull_request:
     paths:
-      - 'trino_mcp/**'
+      - 'trino_connector/**'
       - 'scripts/**'
       - 'tests/**'
       - 'pyproject.toml'

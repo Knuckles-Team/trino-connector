@@ -1,6 +1,6 @@
 # Installation
 
-`trino-mcp` is a standard Python package and a prebuilt container image.
+`trino-connector` is a standard Python package and a prebuilt container image.
 
 ## Requirements
 
@@ -10,27 +10,27 @@
 ## From PyPI (recommended)
 
 ```bash
-pip install trino-mcp
+pip install trino-connector
 ```
 
 ### Optional extras
 
 | Extra | Install | Pulls in |
 |---|---|---|
-| `mcp` | `pip install "trino-mcp[mcp]"` | MCP runtime + SDK graph client |
-| `all` | `pip install "trino-mcp[all]"` | Everything above |
+| `mcp` | `pip install "trino-connector[mcp]"` | MCP runtime + SDK graph client |
+| `all` | `pip install "trino-connector[all]"` | Everything above |
 
 ## From source
 
 ```bash
-git clone https://github.com/Knuckles-Team/trino-mcp.git
-cd trino-mcp
+git clone https://github.com/Knuckles-Team/trino-connector.git
+cd trino-connector
 pip install -e ".[mcp]"
 ```
 
 ## Docker
 
 ```bash
-IMAGE_REF='<registry>/trino-mcp@sha256:<digest>'
+IMAGE_REF='<registry>/trino-connector@sha256:<digest>'
 docker pull "$IMAGE_REF"
 ```

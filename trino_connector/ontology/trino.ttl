@@ -1,0 +1,81 @@
+@prefix core: <https://knuckles-team.github.io/ontology/core#> .
+@prefix : <https://knuckles-team.github.io/ontology/connector/trino#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Trino query-engine ontology — the catalogs, schemas, tables, columns, queries
+# and cluster topology fronted by the trino-connector tool surface. Classes and
+# properties live in the per-connector namespace; only the owl:Ontology node
+# carries the pack IRI. Every class rolls up to a core class (core:DataCatalog,
+# core:Database, core:Table, core:Column, core:Action, core:System,
+# core:Server); nothing here redeclares a core term.
+
+:TrinoCatalog a owl:Class ;
+    rdfs:subClassOf core:DataCatalog ;
+    rdfs:label "Trino Catalog" ;
+    rdfs:comment "A catalog a Trino coordinator serves (system.metadata.catalogs), listed by trino_list_catalogs." .
+
+:TrinoSchema a owl:Class ;
+    rdfs:subClassOf core:Database ;
+    rdfs:label "Trino Schema" ;
+    rdfs:comment "A named namespace of tables inside a Trino catalog (SHOW SCHEMAS; information_schema.schemata)." .
+
+:TrinoTable a owl:Class ;
+    rdfs:subClassOf core:Table ;
+    rdfs:label "Trino Table" ;
+    rdfs:comment "A table or view inside a Trino catalog schema (information_schema.tables), listed by trino_list_tables." .
+
+:TrinoColumn a owl:Class ;
+    rdfs:subClassOf core:Column ;
+    rdfs:label "Trino Column" ;
+    rdfs:comment "A column of a Trino table with its ordinal position, type, nullability and default (information_schema.columns), read by trino_describe_table." .
+
+:TrinoQuery a owl:Class ;
+    rdfs:subClassOf core:Action ;
+    rdfs:label "Trino Query" ;
+    rdfs:comment "One statement submitted to the Trino coordinator (read, write or DDL), tracked by its query id through the statement lifecycle." .
+
+:TrinoCluster a owl:Class ;
+    rdfs:subClassOf core:System ;
+    rdfs:label "Trino Cluster" ;
+    rdfs:comment "The Trino cluster fronted by this connector: one coordinator plus its workers (trino_cluster_summary)." .
+
+:TrinoNode a owl:Class ;
+    rdfs:subClassOf core:Server ;
+    rdfs:label "Trino Node" ;
+    rdfs:comment "A coordinator or worker node of the Trino cluster (system.runtime.nodes), listed by trino_list_nodes." .
+
+:hasSchema a owl:ObjectProperty ;
+    rdfs:label "has schema" ;
+    rdfs:comment "Links a Trino catalog to a schema it serves." ;
+    rdfs:domain :TrinoCatalog ;
+    rdfs:range :TrinoSchema .
+
+:containsTable a owl:ObjectProperty ;
+    rdfs:label "contains table" ;
+    rdfs:comment "Links a Trino schema to a table or view it contains." ;
+    rdfs:domain :TrinoSchema ;
+    rdfs:range :TrinoTable .
+
+:hasColumn a owl:ObjectProperty ;
+    rdfs:label "has column" ;
+    rdfs:comment "Links a Trino table to one of its columns." ;
+    rdfs:domain :TrinoTable ;
+    rdfs:range :TrinoColumn .
+
+:runsOn a owl:ObjectProperty ;
+    rdfs:label "runs on" ;
+    rdfs:comment "Links a Trino query to the cluster that executes it." ;
+    rdfs:domain :TrinoQuery ;
+    rdfs:range :TrinoCluster .
+
+:queryId a owl:DatatypeProperty ;
+    rdfs:label "query id" ;
+    rdfs:comment "The Trino query id of a submitted statement (the value trino_run_query and trino_run_statement return)." ;
+    rdfs:domain :TrinoQuery ;
+    rdfs:range xsd:string .
+
+<https://knuckles-team.github.io/ontology/connector/trino> a owl:Ontology ;
+    rdfs:label "Trino Query-Engine Ontology" ;
+    rdfs:comment "Catalogs, schemas, tables, columns, queries and cluster topology fronted by the trino-connector tool surface, federated into the knowledge-graph hub." .

@@ -1,47 +1,47 @@
-# trino-mcp
+# trino-connector
 
 > Current documentation index generated from the exact MkDocs navigation.
 > Capability and content-use claims are operator-scoped and provenance-bound.
 
 ## Home
 
-- [Home](https://knuckles-team.github.io/trino-mcp/) — Trino query-engine connector built on the connector SDK — a typed, one-tool-per-operation MCP connector with a statement-classifier write guard.
+- [Home](https://knuckles-team.github.io/trino-connector/) — Trino query-engine connector built on the connector SDK — a typed, one-tool-per-operation MCP connector with a statement-classifier write guard.
 
 ## Overview
 
-- [Overview](https://knuckles-team.github.io/trino-mcp/overview/) — > Category: Integration | Ecosystem Role: MCP Server > Built on scion-sdk.
+- [Overview](https://knuckles-team.github.io/trino-connector/overview/) — > Category: Integration | Ecosystem Role: MCP Server > Built on scion-sdk.
 
 ## Architecture
 
-- [Architecture](https://knuckles-team.github.io/trino-mcp/architecture/) — The trino-mcp package owns external-system operations and source mappings. The shared connector SDK owns reusable runtime contracts.
+- [Architecture](https://knuckles-team.github.io/trino-connector/architecture/) — The trino-connector package owns external-system operations and source mappings. The shared connector SDK owns reusable runtime contracts.
 
 ## Installation
 
-- [Installation](https://knuckles-team.github.io/trino-mcp/installation/) — trino-mcp is a standard Python package and a prebuilt container image.
+- [Installation](https://knuckles-team.github.io/trino-connector/installation/) — trino-connector is a standard Python package and a prebuilt container image.
 
 ## Deployment
 
-- [Deployment](https://knuckles-team.github.io/trino-mcp/deployment/) — This page covers running trino-mcp as long-lived servers.
+- [Deployment](https://knuckles-team.github.io/trino-connector/deployment/) — This page covers running trino-connector as long-lived servers.
 
 ## Usage (API / CLI / MCP)
 
-- [Usage (API / CLI / MCP)](https://knuckles-team.github.io/trino-mcp/usage/) — trino-mcp exposes the same capability three ways: as MCP tools an agent calls, as a Python API you import, and as a CLI.
+- [Usage (API / CLI / MCP)](https://knuckles-team.github.io/trino-connector/usage/) — trino-connector exposes the same capability three ways: as MCP tools an agent calls, as a Python API you import, and as a CLI.
 
-## Backing Platform (Trino Mcp)
+## Backing Platform (Trino Connector)
 
-- [Backing Platform (Trino Mcp)](https://knuckles-team.github.io/trino-mcp/platform/) — trino-mcp is a client of a backing service instance. This page provides a Docker recipe for deploying one locally as an operator-selected provider endpoint.
+- [Backing Platform (Trino Connector)](https://knuckles-team.github.io/trino-connector/platform/) — trino-connector is a client of a backing service instance. This page provides a Docker recipe for deploying one locally as an operator-selected provider endpoint.
 
 ## Concepts
 
-- [Concepts](https://knuckles-team.github.io/trino-mcp/concepts/) — > Prefix: CONCEPT:TRINO- > Version: 0.2.0 > Bridge: CONCEPT:ECO-4.0 (Unified Toolkit Ingestion)
+- [Concepts](https://knuckles-team.github.io/trino-connector/concepts/) — > Prefix: CONCEPT:TRINO- > Version: 0.2.0 > Bridge: CONCEPT:ECO-4.0 (Unified Toolkit Ingestion)
 
 ## Glossary
 
-- [Glossary](https://knuckles-team.github.io/trino-mcp/glossary/) — The browser operator experience for working with agents and their runtime. Graph OS hosts it as a composed service.
+- [Glossary](https://knuckles-team.github.io/trino-connector/glossary/) — The browser operator experience for working with agents and their runtime. Graph OS hosts it as a composed service.
 
 ## Spec delivery
 
-- [Spec delivery](https://knuckles-team.github.io/trino-mcp/spec-delivery/) — Open the published delivery dashboard.
+- [Spec delivery](https://knuckles-team.github.io/trino-connector/spec-delivery/) — Open the published delivery dashboard.
 
 ## Standards maturity
 

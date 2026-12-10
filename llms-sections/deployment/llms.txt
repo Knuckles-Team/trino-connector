@@ -1,10 +1,10 @@
-# trino-mcp — Deployment
+# trino-connector — Deployment
 
 > Current documentation index generated from the exact MkDocs navigation.
 > Capability and content-use claims are operator-scoped and provenance-bound.
 
 ## Deployment
 
-- [Deployment](https://knuckles-team.github.io/trino-mcp/deployment/) — This page covers running trino-mcp as long-lived servers.
+- [Deployment](https://knuckles-team.github.io/trino-connector/deployment/) — This page covers running trino-connector as long-lived servers.
 
 Standards maturity and scope: [root documentation index](../../llms.txt).

@@ -1,8 +1,8 @@
-# Trino Mcp engineering contract
+# Trino Connector engineering contract
 
 ## Architecture
 
-`trino_mcp/api/` owns service operations; `mcp/` adapts them to tools.
+`trino_connector/api/` owns service operations; `mcp/` adapts them to tools.
 The connector SDK owns HTTP, credential references, TLS, server policy,
 registration, content publication and ingestion transport. The graph engine
 owns durable storage and semantics. Optional orchestration belongs to

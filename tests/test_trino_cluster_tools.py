@@ -1,4 +1,4 @@
-"""Cluster and node information tools over the mocked transport (CONN-TRINO-MCP-R010).
+"""Cluster and node information tools over the mocked transport (CONN-TRINO-CONNECTOR-R010).
 
 Trino 476 has no anonymous /v1/node or /v1/cluster endpoint (verified live:
 /v1/node answers 401, /v1/cluster 404s), so the surface composes /v1/info
@@ -11,7 +11,7 @@ import pytest
 
 from tests.conftest import call_tool, result_payload, statement_page
 
-pytestmark = pytest.mark.spec("CONN-TRINO-MCP-R010")
+pytestmark = pytest.mark.spec("CONN-TRINO-CONNECTOR-R010")
 
 
 NODE_ROW = [

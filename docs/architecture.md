@@ -1,6 +1,6 @@
 # Connector architecture
 
-The `trino-mcp` package owns external-system operations and source mappings.
+The `trino-connector` package owns external-system operations and source mappings.
 The [shared connector SDK](https://github.com/Knuckles-Team/scion-sdk) owns reusable runtime contracts.
 
 ```mermaid
@@ -19,18 +19,18 @@ flowchart LR
 
 | Boundary | Source | Verification target |
 |---|---|---|
-| MCP entry and tool registration | `trino_mcp/mcp_server.py`, `trino_mcp/mcp/mcp_trino.py` | `tests/test_trino_mcp_validation.py`, `tests/test_sql_mcp_boundary.py` |
-| Credentials and TLS | `trino_mcp/auth.py` | `tests/test_auth.py`, `tests/test_credential_boundary.py` |
-| External requests | `trino_mcp/api/api_client_base.py`, `trino_mcp/api/api_client_trino.py` | `tests/test_api_wrapper.py`, `tests/test_trino_catalog_tools.py`, `tests/test_trino_query_tools.py` |
-| Statement classification and write gate | `trino_mcp/statement_guard.py`, `trino_mcp/mcp/mcp_trino.py` | `tests/test_statement_guard.py`, `tests/test_write_gate.py` |
-| Cluster and node information | `trino_mcp/api/api_client_trino.py` | `tests/test_trino_cluster_tools.py` |
+| MCP entry and tool registration | `trino_connector/mcp_server.py`, `trino_connector/mcp/mcp_trino.py` | `tests/test_trino_connector_validation.py`, `tests/test_sql_mcp_boundary.py` |
+| Credentials and TLS | `trino_connector/auth.py` | `tests/test_auth.py`, `tests/test_credential_boundary.py` |
+| External requests | `trino_connector/api/api_client_base.py`, `trino_connector/api/api_client_trino.py` | `tests/test_api_wrapper.py`, `tests/test_trino_catalog_tools.py`, `tests/test_trino_query_tools.py` |
+| Statement classification and write gate | `trino_connector/statement_guard.py`, `trino_connector/mcp/mcp_trino.py` | `tests/test_statement_guard.py`, `tests/test_write_gate.py` |
+| Cluster and node information | `trino_connector/api/api_client_trino.py` | `tests/test_trino_cluster_tools.py` |
 | Native content and tool schemas | Package content and `scripts/generate_tool_schemas.py` | Live schema check; native content verification remains pending |
-| Source observations | `trino_mcp/kg_ingest.py` | `tests/test_kg_ingest.py` |
+| Source observations | `trino_connector/kg_ingest.py` | `tests/test_kg_ingest.py` |
 | Retired-import rejection | `scripts/check_connector_contract.py` | `tests/test_negative_stale_imports.py` |
 
-The [capability specification](https://github.com/Knuckles-Team/trino-mcp/blob/main/specs/trino-mcp/spec.md)
+The [capability specification](https://github.com/Knuckles-Team/trino-connector/blob/main/specs/trino-connector/spec.md)
 defines the planned behavior and acceptance targets.
-The [delivery dashboard](https://knuckles-team.github.io/trino-mcp/spec-delivery/)
+The [delivery dashboard](https://knuckles-team.github.io/trino-connector/spec-delivery/)
 shows source-backed records, code mappings, and declared relationships.
 Its architecture download preserves the declared spec graph without inferring dependencies from shared code.
 

@@ -1,7 +1,7 @@
-"""The write-gate matrix through the real MCP stack (CONN-TRINO-MCP-R009).
+"""The write-gate matrix through the real MCP stack (CONN-TRINO-CONNECTOR-R009).
 
 Every combination of statement class, ``confirm``, and the server-side
-``TRINO_MCP_ALLOW_WRITES`` switch, verified end to end: gate rejections must
+``TRINO_CONNECTOR_ALLOW_WRITES`` switch, verified end to end: gate rejections must
 never reach the transport, and only confirm=true with the switch enabled may
 submit. The switch is read from the environment at call time, so flipping it
 between two calls must change behavior with no restart.
@@ -12,7 +12,7 @@ import pytest
 
 from tests.conftest import call_tool, result_payload, statement_page
 
-pytestmark = pytest.mark.spec("CONN-TRINO-MCP-R009")
+pytestmark = pytest.mark.spec("CONN-TRINO-CONNECTOR-R009")
 
 
 QID = "20261208_000000_00001_abcd1"
@@ -69,7 +69,7 @@ async def test_write_with_confirm_and_switch_enabled_submits(
     trino_tool_server, monkeypatch
 ):
     server, state = trino_tool_server
-    monkeypatch.setenv("TRINO_MCP_ALLOW_WRITES", "true")
+    monkeypatch.setenv("TRINO_CONNECTOR_ALLOW_WRITES", "true")
     state["handler"] = _counting_handler(
         {
             "INSERT": statement_page(
@@ -98,7 +98,7 @@ async def test_switch_is_read_at_call_time(trino_tool_server, monkeypatch):
     )
     assert result_payload(rejected)["error"]["code"] == "write_switch_disabled"
     # Flip the switch; the next call submits without a restart.
-    monkeypatch.setenv("TRINO_MCP_ALLOW_WRITES", "true")
+    monkeypatch.setenv("TRINO_CONNECTOR_ALLOW_WRITES", "true")
     accepted = await call_tool(
         server, "trino_run_statement", {"statement": WRITE_SQL, "confirm": True}
     )
@@ -118,7 +118,7 @@ async def test_non_writable_classes_never_submit(
 ):
     server, state = trino_tool_server
     # Even with confirm AND the switch enabled, the class gate holds.
-    monkeypatch.setenv("TRINO_MCP_ALLOW_WRITES", "true")
+    monkeypatch.setenv("TRINO_CONNECTOR_ALLOW_WRITES", "true")
     state["handler"] = _counting_handler()
     result = await call_tool(
         server, "trino_run_statement", {"statement": statement, "confirm": True}
@@ -130,7 +130,7 @@ async def test_non_writable_classes_never_submit(
 
 async def test_unclassifiable_statement_is_rejected(trino_tool_server, monkeypatch):
     server, state = trino_tool_server
-    monkeypatch.setenv("TRINO_MCP_ALLOW_WRITES", "true")
+    monkeypatch.setenv("TRINO_CONNECTOR_ALLOW_WRITES", "true")
     state["handler"] = _counting_handler()
     result = await call_tool(
         server,
@@ -144,7 +144,7 @@ async def test_unclassifiable_statement_is_rejected(trino_tool_server, monkeypat
 
 async def test_run_query_rejects_writes(trino_tool_server, monkeypatch):
     server, state = trino_tool_server
-    monkeypatch.setenv("TRINO_MCP_ALLOW_WRITES", "true")
+    monkeypatch.setenv("TRINO_CONNECTOR_ALLOW_WRITES", "true")
     state["handler"] = _counting_handler()
     result = await call_tool(server, "trino_run_query", {"statement": WRITE_SQL})
     payload = result_payload(result)
@@ -155,7 +155,7 @@ async def test_run_query_rejects_writes(trino_tool_server, monkeypatch):
 
 async def test_ddl_submits_through_gated_path(trino_tool_server, monkeypatch):
     server, state = trino_tool_server
-    monkeypatch.setenv("TRINO_MCP_ALLOW_WRITES", "true")
+    monkeypatch.setenv("TRINO_CONNECTOR_ALLOW_WRITES", "true")
     state["handler"] = _counting_handler(
         {
             "CREATE": statement_page(
@@ -187,7 +187,7 @@ async def test_cancel_with_confirm_is_lifecycle_not_write_gated(
 ):
     server, state = trino_tool_server
     # The write switch is OFF, yet cancel must still work: lifecycle, not data write.
-    monkeypatch.delenv("TRINO_MCP_ALLOW_WRITES", raising=False)
+    monkeypatch.delenv("TRINO_CONNECTOR_ALLOW_WRITES", raising=False)
     state["handler"] = _counting_handler(
         {
             "kill_query": statement_page(

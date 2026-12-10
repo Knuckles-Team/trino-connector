@@ -1,4 +1,4 @@
-"""Negative test for the retired-connector gate (CONN-TRINO-MCP-R013).
+"""Negative test for the retired-connector gate (CONN-TRINO-CONNECTOR-R013).
 
 ``scripts/check_connector_contract.py`` must (a) pass on this repository and
 (b) actually reject a project that imports the retired ``agent_utilities``
@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-pytestmark = pytest.mark.spec("CONN-TRINO-MCP-R013")
+pytestmark = pytest.mark.spec("CONN-TRINO-CONNECTOR-R013")
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -63,7 +63,7 @@ def stale_project():
 
 def test_repo_passes_the_contract_gate():
     checker = _load_checker()
-    violations = checker.check_project(REPO_ROOT, "trino_mcp")
+    violations = checker.check_project(REPO_ROOT, "trino_connector")
     assert violations == [], f"contract gate violations: {violations}"
 
 

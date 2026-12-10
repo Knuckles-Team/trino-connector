@@ -6,7 +6,7 @@ __pycache__/
 .env
 scripts/
 tests/
-trino_mcp.egg-info*
+trino_connector.egg-info*
 models/
 .github/
 build/

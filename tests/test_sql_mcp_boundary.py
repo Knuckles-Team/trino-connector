@@ -1,4 +1,4 @@
-"""The sql-mcp boundary: trino-mcp owns the Trino-specific surface only.
+"""The sql-mcp boundary: trino-connector owns the Trino-specific surface only.
 
 sql-mcp stays the generic SQL connector; this lane owns the Trino distributed
 query lifecycle (query ids, cursor pagination, cluster/node info, the
@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-pytestmark = pytest.mark.spec("CONN-TRINO-MCP-R011")
+pytestmark = pytest.mark.spec("CONN-TRINO-CONNECTOR-R011")
 
 
 TRINO_OWNED_SURFACE = {
@@ -46,7 +46,7 @@ async def test_no_generic_sql_tools_are_registered(trino_tool_server):
     names = await _tool_names(server)
     for name in names:
         assert not name.startswith("sql_"), (
-            f"{name} belongs to sql-mcp's generic surface, not trino-mcp"
+            f"{name} belongs to sql-mcp's generic surface, not trino-connector"
         )
         assert not name.startswith("execute_"), (
             f"{name} duplicates a generic execution surface"
@@ -63,7 +63,7 @@ async def test_registered_surface_is_exactly_trino_owned(trino_tool_server):
 @pytest.mark.concept("TRINO-002")
 def test_package_never_imports_sql_mcp():
     """The boundary is structural: no sql_mcp import anywhere in the package."""
-    package_root = Path(__file__).resolve().parents[1] / "trino_mcp"
+    package_root = Path(__file__).resolve().parents[1] / "trino_connector"
     offenders = []
     for path in sorted(package_root.rglob("*.py")):
         source = path.read_text(encoding="utf-8")
@@ -77,10 +77,10 @@ def test_boundary_is_recorded_in_readme_and_spec_tree():
     repo_root = Path(__file__).resolve().parents[1]
     readme = (repo_root / "README.md").read_text(encoding="utf-8")
     assert "sql-mcp" in readme and "boundary" in readme.lower()
-    requirements = (repo_root / "specs" / "trino-mcp" / "requirements.md").read_text(
-        encoding="utf-8"
-    )
-    assert "CONN-TRINO-MCP-R011" in requirements
+    requirements = (
+        repo_root / "specs" / "trino-connector" / "requirements.md"
+    ).read_text(encoding="utf-8")
+    assert "CONN-TRINO-CONNECTOR-R011" in requirements
     assert "sql-mcp" in requirements
 
 

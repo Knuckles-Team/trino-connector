@@ -1,1 +1,1 @@
-{"applicable": true, "surface": "api", "version": "capability/v1", "source": "trino_mcp/api/__init__.py"}
+{"applicable": true, "surface": "api", "version": "capability/v1", "source": "trino_connector/api/__init__.py"}

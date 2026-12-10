@@ -1,10 +1,10 @@
-# trino-mcp — Architecture
+# trino-connector — Architecture
 
 > Current documentation index generated from the exact MkDocs navigation.
 > Capability and content-use claims are operator-scoped and provenance-bound.
 
 ## Architecture
 
-- [Architecture](https://knuckles-team.github.io/trino-mcp/architecture/) — The trino-mcp package owns external-system operations and source mappings. The shared connector SDK owns reusable runtime contracts.
+- [Architecture](https://knuckles-team.github.io/trino-connector/architecture/) — The trino-connector package owns external-system operations and source mappings. The shared connector SDK owns reusable runtime contracts.
 
 Standards maturity and scope: [root documentation index](../../llms.txt).

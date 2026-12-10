@@ -15,4 +15,4 @@ graft docker
 include mkdocs.yml pytest.ini .bumpversion.cfg
 include .config/spec-dashboard.json
 global-exclude __pycache__ *.py[cod]
-recursive-include trino_mcp *.py *.json *.md *.yaml *.yml
+recursive-include trino_connector *.py *.json *.md *.yaml *.yml

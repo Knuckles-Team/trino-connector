@@ -1,4 +1,4 @@
-# trino-mcp constitution
+# trino-connector constitution
 
 This repository inherits the [organization constitution](https://github.com/Knuckles-Team/pipelines/blob/main/.specify/memory/constitution.md) version 1.14.0. Every article of that constitution applies here. This file stays to one page. `.specify/templates/` is vended by pipelines; do not edit it.
 
@@ -17,7 +17,7 @@ This repository inherits the [organization constitution](https://github.com/Knuc
 A statement reaches the wire only with an explicit per-call confirm and the enabled
 server-side write switch. Classification ambiguity is a refusal, never a guess.
 
-**Enforced by:** row CONN-TRINO-MCP-R009, the classifier row CONN-TRINO-MCP-R008, and `tests/test_write_gate.py`.
+**Enforced by:** row CONN-TRINO-CONNECTOR-R009, the classifier row CONN-TRINO-CONNECTOR-R008, and `tests/test_write_gate.py`.
 
 **Plan check:** Does the plan keep the write switch server-side, default off, with no per-call override?
 
@@ -26,7 +26,7 @@ server-side write switch. Classification ambiguity is a refusal, never a guess.
 No tool parameter carries a credential, token, or caller identity. Resolution happens
 only from server-side settings at client construction.
 
-**Enforced by:** row CONN-TRINO-MCP-R012 and `tests/test_credential_boundary.py`.
+**Enforced by:** row CONN-TRINO-CONNECTOR-R012 and `tests/test_credential_boundary.py`.
 
 **Plan check:** Does every credential resolve from server-side configuration only?
 
@@ -35,7 +35,7 @@ only from server-side settings at client construction.
 Every request and response carries origin, TLS, redirect, deadline, and response-size
 limits. Upstream error details are bounded and stripped of stack text.
 
-**Enforced by:** row CONN-TRINO-MCP-R002 and `tests/test_api_wrapper.py`.
+**Enforced by:** row CONN-TRINO-CONNECTOR-R002 and `tests/test_api_wrapper.py`.
 
 **Plan check:** Does every request leave through the bounded base client with the limits enforced?
 
@@ -43,8 +43,8 @@ limits. Upstream error details are bounded and stripped of stack text.
 
 | Limit | Value | Source |
 |---|---|---|
-| Write switch default | off | `trino_mcp/auth.py` |
-| Response bounds | size cap and deadline | `trino_mcp/api/api_client_base.py` |
-| Query envelope | row cap and deadline | `trino_mcp/mcp/mcp_trino.py` |
+| Write switch default | off | `trino_connector/auth.py` |
+| Response bounds | size cap and deadline | `trino_connector/api/api_client_base.py` |
+| Query envelope | row cap and deadline | `trino_connector/mcp/mcp_trino.py` |
 
 Amend this file in a reviewed change. State the impact in the pull request. When the organization constitution changes its version, update the **Inherits** line in the same change.

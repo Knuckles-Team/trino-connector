@@ -1,17 +1,17 @@
 {
   "mcpServers": {
-    "trino-mcp": {
+    "trino-connector": {
       "command": "uv",
       "args": [
         "run",
-        "trino-mcp"
+        "trino-connector"
       ],
       "env": {
-        "TRINO_MCP_BASE_URL": "https://trino.example.invalid",
-        "TRINO_MCP_USER": "service-account",
-        "TRINO_MCP_TOKEN_REF": "env://TRINO_MCP_TOKEN",
-        "TRINO_MCP_ALLOW_WRITES": "false",
-        "TRINO_MCP_ALLOW_PLAINTEXT": "false"
+        "TRINO_CONNECTOR_BASE_URL": "https://trino.example.invalid",
+        "TRINO_CONNECTOR_USER": "service-account",
+        "TRINO_CONNECTOR_TOKEN_REF": "env://TRINO_CONNECTOR_TOKEN",
+        "TRINO_CONNECTOR_ALLOW_WRITES": "false",
+        "TRINO_CONNECTOR_ALLOW_PLAINTEXT": "false"
       }
     }
   }

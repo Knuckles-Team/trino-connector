@@ -1,4 +1,4 @@
-"""Query lifecycle over the mocked statement transport (CONN-TRINO-MCP-R007).
+"""Query lifecycle over the mocked statement transport (CONN-TRINO-CONNECTOR-R007).
 
 Submit, multi-page cursor polling, row-cap truncation, deadline expiry,
 in-band and HTTP error paths, status lookup (found / not found), cancel
@@ -9,9 +9,9 @@ import httpx
 import pytest
 
 from tests.conftest import statement_page
-from trino_mcp.api import TrinoApiError
+from trino_connector.api import TrinoApiError
 
-pytestmark = pytest.mark.spec("CONN-TRINO-MCP-R007")
+pytestmark = pytest.mark.spec("CONN-TRINO-CONNECTOR-R007")
 
 
 QID = "20261208_040145_00001_yf9b8"
@@ -253,7 +253,7 @@ def test_query_status_found_and_not_found(trino_client_factory):
                         QID,
                         "RUNNING",
                         "lane-test",
-                        "trino-mcp",
+                        "trino-connector",
                         None,
                         12,
                         3,
@@ -376,7 +376,7 @@ def test_cancel_query_rejects_bad_ids_before_request(trino_client_factory):
 
 @pytest.mark.parametrize("query_id", GOOD_QUERY_IDS + STRIPPED_VALID_QUERY_IDS)
 def test_good_query_ids_pass_validation(query_id):
-    from trino_mcp.api.api_client_trino import validate_query_id
+    from trino_connector.api.api_client_trino import validate_query_id
 
     assert validate_query_id(query_id) == query_id.strip()
 

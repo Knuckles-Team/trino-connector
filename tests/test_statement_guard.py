@@ -1,4 +1,4 @@
-"""Adversarial corpus for the Trino statement classifier (CONN-TRINO-MCP-R008).
+"""Adversarial corpus for the Trino statement classifier (CONN-TRINO-CONNECTOR-R008).
 
 Every statement class, every disguise, and every fail-closed rejection the
 write guard must handle — comments, CTEs, literals, quoted identifiers,
@@ -7,14 +7,14 @@ multi-statement payloads, case variants, EXPLAIN vs EXPLAIN ANALYZE, CTAS.
 
 import pytest
 
-from trino_mcp.statement_guard import (
+from trino_connector.statement_guard import (
     StatementClass,
     StatementGuardError,
     classify_statement,
     strip_literals_and_comments,
 )
 
-pytestmark = pytest.mark.spec("CONN-TRINO-MCP-R008")
+pytestmark = pytest.mark.spec("CONN-TRINO-CONNECTOR-R008")
 
 
 READ_CASES = [

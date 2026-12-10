@@ -6,9 +6,9 @@ from scion_sdk.auth.static import bearer_auth
 from scion_sdk.tls.errors import TransportSecurityError
 from scion_sdk.tls.resolve import resolve_tls_profile
 
-from trino_mcp.api import ApiClientBase, api_client_base
+from trino_connector.api import ApiClientBase, api_client_base
 
-pytestmark = pytest.mark.spec("CONN-TRINO-MCP-R002")
+pytestmark = pytest.mark.spec("CONN-TRINO-CONNECTOR-R002")
 
 
 @pytest.fixture

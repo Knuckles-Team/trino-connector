@@ -2,7 +2,7 @@
   "experimental": true,
   "schema_version": "mcp-server-card/v1-experimental",
   "server": {
-    "name": "trino-mcp"
+    "name": "trino-connector"
   },
   "source": "docs/capabilities/mcp.json",
   "transports": [

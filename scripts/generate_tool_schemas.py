@@ -12,7 +12,7 @@ and it validates the packaged connector content the way the SDK does — through
 ``build_server``/``ConnectorContent`` — plus the packaged-file inventory.
 """
 
-# spec: CONN-TRINO-MCP-R004
+# spec: CONN-TRINO-CONNECTOR-R004
 
 from __future__ import annotations
 
@@ -40,7 +40,7 @@ except ImportError as exc:
         "Install this project's declared dependencies before generating schemas"
     ) from exc
 
-PACKAGE = ROOT / "trino_mcp"
+PACKAGE = ROOT / "trino_connector"
 
 #: Packaged content the connector manifest and the SDK content contract govern.
 _PACKAGED_CONTENT = (
@@ -93,7 +93,7 @@ def _require_packaged_content() -> None:
 
 async def generate(check: bool) -> None:
     _require_packaged_content()
-    _, server = build_server("trino_mcp", command_args=["--transport", "stdio"])
+    _, server = build_server("trino_connector", command_args=["--transport", "stdio"])
     async with Client(server) as client:
         tools = await client.list_tools()
     contracts = {}
@@ -121,7 +121,7 @@ async def generate(check: bool) -> None:
     _write_or_check(
         PACKAGE / "connectors/tool_schema_fingerprints.json",
         {
-            "connector": "trino-mcp",
+            "connector": "trino-connector",
             "algorithm": COMPATIBILITY_FINGERPRINT_ALGORITHM,
             "tools": pinned,
         },

@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from trino_mcp.error_authority import (
+from trino_connector.error_authority import (
     BROWSER_HTML_MEDIA_TYPE,
     MAX_DETAIL_CHARS,
     PROBLEM_JSON_MEDIA_TYPE,

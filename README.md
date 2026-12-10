@@ -1,35 +1,35 @@
-# Trino Mcp
+# Trino Connector
 
-![GitHub Repo stars](https://img.shields.io/github/stars/Knuckles-Team/trino-mcp)
-![GitHub forks](https://img.shields.io/github/forks/Knuckles-Team/trino-mcp)
-![GitHub contributors](https://img.shields.io/github/contributors/Knuckles-Team/trino-mcp)
-![GitHub license](https://img.shields.io/github/license/Knuckles-Team/trino-mcp)
-![GitHub last commit (by committer)](https://img.shields.io/github/last-commit/Knuckles-Team/trino-mcp)
-![GitHub pull requests](https://img.shields.io/github/issues-pr/Knuckles-Team/trino-mcp)
-![GitHub closed pull requests](https://img.shields.io/github/issues-pr-closed/Knuckles-Team/trino-mcp)
-![GitHub issues](https://img.shields.io/github/issues/Knuckles-Team/trino-mcp)
-![GitHub top language](https://img.shields.io/github/languages/top/Knuckles-Team/trino-mcp)
-![GitHub language count](https://img.shields.io/github/languages/count/Knuckles-Team/trino-mcp)
-![GitHub repo size](https://img.shields.io/github/repo-size/Knuckles-Team/trino-mcp)
-![GitHub repo file count (file type)](https://img.shields.io/github/directory-file-count/Knuckles-Team/trino-mcp)
-![PyPI - Version](https://img.shields.io/pypi/v/trino-mcp)
-![PyPI - Downloads](https://img.shields.io/pypi/dd/trino-mcp)
-![PyPI - License](https://img.shields.io/pypi/l/trino-mcp)
-![PyPI - Wheel](https://img.shields.io/pypi/wheel/trino-mcp)
-![PyPI - Implementation](https://img.shields.io/pypi/implementation/trino-mcp)
+![GitHub Repo stars](https://img.shields.io/github/stars/Knuckles-Team/trino-connector)
+![GitHub forks](https://img.shields.io/github/forks/Knuckles-Team/trino-connector)
+![GitHub contributors](https://img.shields.io/github/contributors/Knuckles-Team/trino-connector)
+![GitHub license](https://img.shields.io/github/license/Knuckles-Team/trino-connector)
+![GitHub last commit (by committer)](https://img.shields.io/github/last-commit/Knuckles-Team/trino-connector)
+![GitHub pull requests](https://img.shields.io/github/issues-pr/Knuckles-Team/trino-connector)
+![GitHub closed pull requests](https://img.shields.io/github/issues-pr-closed/Knuckles-Team/trino-connector)
+![GitHub issues](https://img.shields.io/github/issues/Knuckles-Team/trino-connector)
+![GitHub top language](https://img.shields.io/github/languages/top/Knuckles-Team/trino-connector)
+![GitHub language count](https://img.shields.io/github/languages/count/Knuckles-Team/trino-connector)
+![GitHub repo size](https://img.shields.io/github/repo-size/Knuckles-Team/trino-connector)
+![GitHub repo file count (file type)](https://img.shields.io/github/directory-file-count/Knuckles-Team/trino-connector)
+![PyPI - Version](https://img.shields.io/pypi/v/trino-connector)
+![PyPI - Downloads](https://img.shields.io/pypi/dd/trino-connector)
+![PyPI - License](https://img.shields.io/pypi/l/trino-connector)
+![PyPI - Wheel](https://img.shields.io/pypi/wheel/trino-connector)
+![PyPI - Implementation](https://img.shields.io/pypi/implementation/trino-connector)
 ![MCP Server](https://badge.mcpx.dev?type=server 'MCP Server')
 
 Trino query-engine connector: catalog browse, distributed-query lifecycle, and
 cluster information for Trino, exposed as typed MCP tools with a
 statement-classifier write guard.
 
-The [documentation site](https://knuckles-team.github.io/trino-mcp/) contains the
+The [documentation site](https://knuckles-team.github.io/trino-connector/) contains the
 full API, deployment, security, and operational reference. This README is the concise
 entry point for installation and the supported runtime surfaces.
 
 ## Overview
 
-`trino-mcp` is a typed provider package for the agent ecosystem. It wraps the
+`trino-connector` is a typed provider package for the agent ecosystem. It wraps the
 Trino HTTP statement API (`/v1/statement`) as one typed tool per operation and
 serves them through a governed MCP entry point. Configuration uses runtime
 credential references; resolved credentials and private endpoints are never
@@ -41,7 +41,7 @@ committed.
   parameters; results and failures are bounded, sanitized dictionaries.
 - **Statement-classifier write guard** — every statement is classified READ /
   WRITE / DDL / ADMIN before submission; writes and DDL require both an
-  explicit `confirm=true` and the server-side `TRINO_MCP_ALLOW_WRITES`
+  explicit `confirm=true` and the server-side `TRINO_CONNECTOR_ALLOW_WRITES`
   switch (default off).
 - **One package, shared policy** — authentication, telemetry, and error
   handling follow the `scion-sdk` connector contracts.
@@ -53,32 +53,32 @@ committed.
 
 ## Boundary with sql-mcp
 
-`sql-mcp` remains the fleet's dialect-generic SQL connector. `trino-mcp` owns
+`sql-mcp` remains the fleet's dialect-generic SQL connector. `trino-connector` owns
 the Trino-specific surface only: Trino catalog/schema/table browse, the
 distributed-query lifecycle (Trino query ids, cursor pagination,
 `system.runtime` state), and cluster/node information. The two packages do
 not import or wrap each other; the boundary is a specification row
-(`CONN-TRINO-MCP-R011`) verified by `tests/test_sql_mcp_boundary.py`.
+(`CONN-TRINO-CONNECTOR-R011`) verified by `tests/test_sql_mcp_boundary.py`.
 
 ## Quick start
 
 Install the package and run its generated entry points:
 
 ```bash
-python -m pip install "trino-mcp[mcp]"
-trino-mcp
+python -m pip install "trino-connector[mcp]"
+trino-connector
 ```
 
 For an on-demand run, use `uvx`:
 
 ```bash
-uvx --from "trino-mcp[mcp]" trino-mcp
+uvx --from "trino-connector[mcp]" trino-connector
 ```
 
 The networked server binds to loopback by default:
 
 ```bash
-trino-mcp --transport streamable-http --host 127.0.0.1 --port 8000
+trino-connector --transport streamable-http --host 127.0.0.1 --port 8000
 ```
 
 ## Architecture
@@ -123,14 +123,14 @@ resolved values in client configuration.
 ```json
 {
   "mcpServers": {
-    "trino-mcp": {
-      "command": "trino-mcp",
+    "trino-connector": {
+      "command": "trino-connector",
       "args": [],
       "env": {
-        "TRINO_MCP_BASE_URL": "https://trino.example.invalid",
-        "TRINO_MCP_USER": "service-account",
-        "TRINO_MCP_TOKEN_REF": "<env://TRINO_MCP_TOKEN>",
-        "TRINO_MCP_ALLOW_WRITES": "false"
+        "TRINO_CONNECTOR_BASE_URL": "https://trino.example.invalid",
+        "TRINO_CONNECTOR_USER": "service-account",
+        "TRINO_CONNECTOR_TOKEN_REF": "<env://TRINO_CONNECTOR_TOKEN>",
+        "TRINO_CONNECTOR_ALLOW_WRITES": "false"
       }
     }
   }
@@ -146,17 +146,17 @@ it is documentation-only and is never contacted by the generator.
 ```json
 {
   "mcpServers": {
-    "trino-mcp": {
-      "command": "trino-mcp",
+    "trino-connector": {
+      "command": "trino-connector",
       "args": ["--transport", "streamable-http", "--port", "8000"],
       "env": {
         "TRANSPORT": "streamable-http",
         "HOST": "127.0.0.1",
         "PORT": "8000",
-        "TRINO_MCP_BASE_URL": "https://trino.example.invalid",
-        "TRINO_MCP_USER": "service-account",
-        "TRINO_MCP_TOKEN_REF": "<env://TRINO_MCP_TOKEN>",
-        "TRINO_MCP_ALLOW_WRITES": "false"
+        "TRINO_CONNECTOR_BASE_URL": "https://trino.example.invalid",
+        "TRINO_CONNECTOR_USER": "service-account",
+        "TRINO_CONNECTOR_TOKEN_REF": "<env://TRINO_CONNECTOR_TOKEN>",
+        "TRINO_CONNECTOR_ALLOW_WRITES": "false"
       }
     }
   }
@@ -171,16 +171,16 @@ command (`pipelines-connector render`); they are never committed. Build from the
 rendered tree:
 
 ```bash
-docker build --target mcp -t example/trino-mcp:mcp docker/
+docker build --target mcp -t example/trino-connector:mcp docker/
 ```
 
-Deploy reviewed images by digest (`trino-mcp@sha256:<digest>`) and include
-`--cap-drop=ALL` in the runtime policy. The [deployment guide](https://knuckles-team.github.io/trino-mcp/deployment/)
+Deploy reviewed images by digest (`trino-connector@sha256:<digest>`) and include
+`--cap-drop=ALL` in the runtime policy. The [deployment guide](https://knuckles-team.github.io/trino-connector/deployment/)
 contains the complete transport and container examples.
 
 ## Documentation
 
-Use the [Pages documentation](https://knuckles-team.github.io/trino-mcp/) for
+Use the [Pages documentation](https://knuckles-team.github.io/trino-connector/) for
 installation details, API capabilities, deployment profiles, platform integration,
 and the concept registry. The concise local references remain available at:
 

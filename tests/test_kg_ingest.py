@@ -5,9 +5,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from trino_mcp import kg_ingest
+from trino_connector import kg_ingest
 
-pytestmark = pytest.mark.spec("CONN-TRINO-MCP-R005")
+pytestmark = pytest.mark.spec("CONN-TRINO-CONNECTOR-R005")
 
 
 class FakeIngest:

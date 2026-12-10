@@ -3,9 +3,9 @@ requires = [ "setuptools>=80.9.0", "wheel",]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "trino-mcp"
+name = "trino-connector"
 version = "0.1.0"
-description = "Trino Mcp API + MCP Server"
+description = "Trino Connector API + MCP Server"
 readme = "README.md"
 classifiers = [ "Development Status :: 4 - Beta", "License :: OSI Approved :: MIT License", "Environment :: Console", "Operating System :: POSIX :: Linux", "Programming Language :: Python :: 3",]
 requires-python = ">=3.12, <3.15"
@@ -27,13 +27,13 @@ test = [
     "pytest-xdist>=3.6.0", "pytest", "pytest-asyncio", "pytest-cov",]
 
 [project.scripts]
-trino-mcp = "scion_sdk.cli:serve"
+trino-connector = "scion_sdk.cli:serve"
 
 # The one declared connector identity: the fleet name (SCION-CONNECTOR-CONTROL-R071).
 # The SDK finds the packaged skills, prompts, ontology and source declarations
 # by convention under this package; no provider entry points are needed.
 [project.entry-points."scion_sdk.connector"]
-trino-mcp = "trino_mcp:connector"
+trino-connector = "trino_connector:connector"
 
 [tool.pipelines.connector]
 # The mkdocs theme is third-party content kept byte-identical to its source
@@ -51,7 +51,7 @@ line-length = 88
 target-version = "py312"
 
 [tool.ruff.lint.isort]
-known-first-party = ["trino_mcp"]
+known-first-party = ["trino_connector"]
 
 [tool.mypy]
 python_version = "3.12"
@@ -62,15 +62,15 @@ check_untyped_defs = true
 # .pre-commit-config.yaml; these values identify this generated repository and
 # keep its README/AGENTS surface deterministic without network access.
 [tool.pipelines_hooks]
-packages = ["trino_mcp"]
+packages = ["trino_connector"]
 
 [tool.pipelines_hooks.stdout_writes]
-served_paths = ["trino_mcp"]
+served_paths = ["trino_connector"]
 
 [tool.pipelines_hooks.public_surface]
-repository = "Knuckles-Team/trino-mcp"
-distribution = "trino-mcp"
-pages_url = "https://knuckles-team.github.io/trino-mcp/"
+repository = "Knuckles-Team/trino-connector"
+distribution = "trino-connector"
+pages_url = "https://knuckles-team.github.io/trino-connector/"
 mcp_server = true
 
 [dependency-groups]
@@ -79,7 +79,7 @@ dev = [
 ]
 
 [tool.setuptools.package-data]
-trino_mcp = [ "mcp_config.json", "prompts/**", "skills/**", "ontology/**", "connectors/**", "connector_manifest.yml",]
+trino_connector = [ "mcp_config.json", "prompts/**", "skills/**", "ontology/**", "connectors/**", "connector_manifest.yml",]
 
 [tool.ruff.lint]
 select = [ "E", "F", "I", "UP", "B",]
@@ -87,7 +87,7 @@ ignore = [ "E402", "E501", "B008",]
 
 [tool.setuptools.packages.find]
 where = [ ".",]
-include = ["trino_mcp*"]
+include = ["trino_connector*"]
 
 [tool.vulture]
 ignore_names = ["request", "config"]

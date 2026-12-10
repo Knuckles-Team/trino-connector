@@ -1,4 +1,4 @@
-# Concept Registry — trino-mcp
+# Concept Registry — trino-connector
 
 > **Prefix**: `CONCEPT:TRINO-*`
 > **Version**: 0.2.0
@@ -10,11 +10,11 @@
 
 | Concept ID | Name | Description |
 |------------|------|-------------|
-| `CONCEPT:TRINO-001` | Statement Guard and Write Gate | Every submitted statement is classified READ / WRITE / DDL / ADMIN and fails closed; writes and DDL require both `confirm=true` and the server-side `TRINO_MCP_ALLOW_WRITES` switch (default off) |
+| `CONCEPT:TRINO-001` | Statement Guard and Write Gate | Every submitted statement is classified READ / WRITE / DDL / ADMIN and fails closed; writes and DDL require both `confirm=true` and the server-side `TRINO_CONNECTOR_ALLOW_WRITES` switch (default off) |
 | `CONCEPT:TRINO-002` | Catalog Browse | Read-only catalog/schema/table browsing over `system.metadata.catalogs`, `SHOW SCHEMAS`, and `information_schema`; Trino-specific surface separated from the generic `sql-mcp` connector |
 | `CONCEPT:TRINO-003` | Query Lifecycle | Distributed-query lifecycle on the `/v1/statement` protocol: bounded read submission, cursor polling, status from `system.runtime.queries`, and confirm-gated `system.runtime.kill_query` cancellation |
 | `CONCEPT:TRINO-004` | Cluster Information | Coordinator identity (`/v1/info`), node census (`system.runtime.nodes`), and query-state summary; no dependence on the unauthenticated `/v1/node` or `/v1/cluster` endpoints |
-| `CONCEPT:TRINO-005` | Credential Boundary | The Trino access identity, bearer reference, write switch, and row/timeout caps resolve server-side from `TRINO_MCP_*` settings only; no tool parameter carries a credential or identity |
+| `CONCEPT:TRINO-005` | Credential Boundary | The Trino access identity, bearer reference, write switch, and row/timeout caps resolve server-side from `TRINO_CONNECTOR_*` settings only; no tool parameter carries a credential or identity |
 
 ## Cross-Project References (from agent-utilities)
 

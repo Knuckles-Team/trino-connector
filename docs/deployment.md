@@ -1,12 +1,12 @@
 # Deployment
 
-This page covers running `trino-mcp` as long-lived servers.
+This page covers running `trino-connector` as long-lived servers.
 
 ## Build from a reviewed source commit
 
 The production Dockerfile installs the local package and its selected runtime
-extra from the repository root. It does not download `trino-mcp` from an
-index. The build copies the complete `trino_mcp/` directory, including generated
+extra from the repository root. It does not download `trino-connector` from an
+index. The build copies the complete `trino_connector/` directory, including generated
 tool schema contracts, prompts, skills, ontology and connector data. Runtime images
 contain the installed package; source tooling remains outside the final stage.
 
@@ -20,7 +20,7 @@ pipelines-connector render --out docker/
 docker build \
   --target mcp \
   --label "org.opencontainers.image.revision=$SOURCE_COMMIT" \
-  --tag trino-mcp:mcp-local docker/
+  --tag trino-connector:mcp-local docker/
 ```
 
 The shared
@@ -34,12 +34,12 @@ qualified offline wheel build, use the shared
 with its producer receipts and full hashes. This scaffold does not claim that
 qualification or provision a producer, registry credentials or deployment.
 
-> `trino-mcp` ships an **MCP server** (console script `trino-mcp`).
+> `trino-connector` ships an **MCP server** (console script `trino-connector`).
 
 <!-- BEGIN GENERATED: deployment-options -->
 ## Deployment Options
 
-`trino-mcp` exposes its MCP server (console script `trino-mcp`) four ways. Pick the
+`trino-connector` exposes its MCP server (console script `trino-connector`) four ways. Pick the
 row that matches where the server runs relative to your MCP client, then copy the
 matching `mcp_config.json` below.
 
@@ -55,14 +55,14 @@ matching `mcp_config.json` below.
 ```json
 {
   "mcpServers": {
-    "trino-mcp": {
-      "command": "trino-mcp",
+    "trino-connector": {
+      "command": "trino-connector",
       "args": [],
       "env": {
-        "TRINO_MCP_BASE_URL": "https://trino.example.invalid",
-        "TRINO_MCP_USER": "service-account",
-        "TRINO_MCP_TOKEN_REF": "<env://TRINO_MCP_TOKEN>",
-        "TRINO_MCP_ALLOW_WRITES": "false"
+        "TRINO_CONNECTOR_BASE_URL": "https://trino.example.invalid",
+        "TRINO_CONNECTOR_USER": "service-account",
+        "TRINO_CONNECTOR_TOKEN_REF": "<env://TRINO_CONNECTOR_TOKEN>",
+        "TRINO_CONNECTOR_ALLOW_WRITES": "false"
       }
     }
   }
@@ -72,7 +72,7 @@ matching `mcp_config.json` below.
 ### 2. Streamable-HTTP (local process)
 
 ```bash
-trino-mcp --transport streamable-http --host 127.0.0.1 --port 8000
+trino-connector --transport streamable-http --host 127.0.0.1 --port 8000
 curl -s http://loopback.invalid:8000/health        # {"status":"OK"}
 ```
 
@@ -81,7 +81,7 @@ Connect to the running process by URL:
 ```json
 {
   "mcpServers": {
-    "trino-mcp": { "url": "http://loopback.invalid:8000/mcp" }
+    "trino-connector": { "url": "http://loopback.invalid:8000/mcp" }
   }
 }
 ```
@@ -94,14 +94,14 @@ daemonless runtime):
 ```json
 {
   "mcpServers": {
-    "trino-mcp": {
+    "trino-connector": {
       "command": "docker",
       "args": [
         "run", "-i", "--rm", "--read-only", "--cap-drop=ALL",
         "--security-opt=no-new-privileges", "--pids-limit=256",
         "--tmpfs", "/tmp:rw,noexec,nosuid,nodev,size=64m",
         "-e", "TRANSPORT=stdio",
-        "<registry>/trino-mcp@sha256:<digest>"
+        "<registry>/trino-connector@sha256:<digest>"
       ]
     }
   }
@@ -119,7 +119,7 @@ authenticated HTTPS ingress; no local process or image is required:
 ```json
 {
   "mcpServers": {
-    "trino-mcp": { "url": "https://service.example.invalid/mcp" }
+    "trino-connector": { "url": "https://service.example.invalid/mcp" }
   }
 }
 ```

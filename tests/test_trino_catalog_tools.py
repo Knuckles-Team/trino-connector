@@ -1,4 +1,4 @@
-"""Catalog browse over the mocked statement transport (CONN-TRINO-MCP-R006).
+"""Catalog browse over the mocked statement transport (CONN-TRINO-CONNECTOR-R006).
 
 Every browse operation's dispatch, result mapping, identity headers, and
 identifier rejection — all through the real client on httpx.MockTransport.
@@ -8,9 +8,9 @@ import httpx
 import pytest
 
 from tests.conftest import statement_page
-from trino_mcp.api import ApiClientTrino, TrinoApiError
+from trino_connector.api import ApiClientTrino, TrinoApiError
 
-pytestmark = pytest.mark.spec("CONN-TRINO-MCP-R006")
+pytestmark = pytest.mark.spec("CONN-TRINO-CONNECTOR-R006")
 
 
 BAD_IDENTIFIERS = [
@@ -46,7 +46,7 @@ def test_list_catalogs_maps_rows_and_sends_identity(trino_client_factory):
         assert request.method == "POST"
         assert request.url.path == "/v1/statement"
         assert request.headers["X-Trino-User"] == "lane-test"
-        assert request.headers["X-Trino-Source"] == "trino-mcp"
+        assert request.headers["X-Trino-Source"] == "trino-connector"
         body = request.content.decode()
         assert "system.metadata.catalogs" in body
         return httpx.Response(

@@ -1,10 +1,10 @@
-# trino-mcp — Overview
+# trino-connector — Overview
 
 > Current documentation index generated from the exact MkDocs navigation.
 > Capability and content-use claims are operator-scoped and provenance-bound.
 
 ## Overview
 
-- [Overview](https://knuckles-team.github.io/trino-mcp/overview/) — > Category: Integration | Ecosystem Role: MCP Server > Built on scion-sdk.
+- [Overview](https://knuckles-team.github.io/trino-connector/overview/) — > Category: Integration | Ecosystem Role: MCP Server > Built on scion-sdk.
 
 Standards maturity and scope: [root documentation index](../../llms.txt).

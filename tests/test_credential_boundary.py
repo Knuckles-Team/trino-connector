@@ -1,8 +1,8 @@
-"""The credential boundary: no tool parameter can carry a secret (CONN-TRINO-MCP-R011).
+"""The credential boundary: no tool parameter can carry a secret (CONN-TRINO-CONNECTOR-R011).
 
 Every registered tool's input schema is walked and scanned for credential-like
 parameter names. The Trino access identity and any bearer material resolve
-server-side from ``TRINO_MCP_*`` settings only; the schemas must prove that
+server-side from ``TRINO_CONNECTOR_*`` settings only; the schemas must prove that
 no call site can smuggle one in.
 """
 
@@ -10,7 +10,7 @@ import re
 
 import pytest
 
-pytestmark = pytest.mark.spec("CONN-TRINO-MCP-R012")
+pytestmark = pytest.mark.spec("CONN-TRINO-CONNECTOR-R012")
 
 
 CREDENTIAL_LIKE = re.compile(

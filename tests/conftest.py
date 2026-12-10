@@ -3,7 +3,7 @@
 import httpx
 import pytest
 
-from trino_mcp.api import ApiClientTrino
+from trino_connector.api import ApiClientTrino
 
 TRINO_BASE_URL = "https://trino.test.invalid"
 TRINO_TEST_USER = "lane-test"
@@ -71,7 +71,7 @@ def trino_tool_server(monkeypatch):
     """
     from scion_sdk.connector import build_server
 
-    import trino_mcp.auth as auth_module
+    import trino_connector.auth as auth_module
 
     state = {"handler": None, "clients": []}
 
@@ -94,15 +94,15 @@ def trino_tool_server(monkeypatch):
 
     monkeypatch.setattr(auth_module, "load_config", lambda: None)
     monkeypatch.setattr(auth_module, "ApiClientTrino", client_factory)
-    monkeypatch.setenv("TRINO_MCP_BASE_URL", TRINO_BASE_URL)
-    monkeypatch.setenv("TRINO_MCP_USER", TRINO_TEST_USER)
-    monkeypatch.setenv("TRINO_MCP_TOKEN_REF", "env://TRINO_TEST_TOKEN")
+    monkeypatch.setenv("TRINO_CONNECTOR_BASE_URL", TRINO_BASE_URL)
+    monkeypatch.setenv("TRINO_CONNECTOR_USER", TRINO_TEST_USER)
+    monkeypatch.setenv("TRINO_CONNECTOR_TOKEN_REF", "env://TRINO_TEST_TOKEN")
     monkeypatch.setenv("TRINO_TEST_TOKEN", "test-token")
     monkeypatch.setenv("ENABLE_DELEGATION", "false")
-    monkeypatch.setenv("TRINO_MCP_ALLOW_WRITES", "false")
-    monkeypatch.setattr("sys.argv", ["trino-mcp"])
+    monkeypatch.setenv("TRINO_CONNECTOR_ALLOW_WRITES", "false")
+    monkeypatch.setattr("sys.argv", ["trino-connector"])
     auth_module.close_client()
-    _, server = build_server("trino_mcp", command_args=["--transport", "stdio"])
+    _, server = build_server("trino_connector", command_args=["--transport", "stdio"])
     yield server, state
     auth_module.close_client()
     for client in state["clients"]:

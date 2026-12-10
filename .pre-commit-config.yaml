@@ -37,7 +37,7 @@ repos:
   hooks:
   - id: connector-sdk-contract
     name: SDK connector dependency and import contract
-    entry: python scripts/check_connector_contract.py . --package trino_mcp
+    entry: python scripts/check_connector_contract.py . --package trino_connector
     language: system
     pass_filenames: false
     always_run: true

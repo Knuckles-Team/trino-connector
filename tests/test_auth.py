@@ -1,4 +1,4 @@
-"""Credential-boundary tests for the Trino auth resolution (CONN-TRINO-MCP-R001).
+"""Credential-boundary tests for the Trino auth resolution (CONN-TRINO-CONNECTOR-R001).
 
 The client is built from server-side settings only: base URL, the Trino
 access identity, and the optional bearer reference. No tool parameter can
@@ -13,21 +13,21 @@ import pytest
 from scion_sdk.auth.delegation import DelegatedTokenAuth
 from scion_sdk.credentials.references import SecretReferenceError
 
-import trino_mcp.auth as auth_module
+import trino_connector.auth as auth_module
 
-pytestmark = pytest.mark.spec("CONN-TRINO-MCP-R001")
+pytestmark = pytest.mark.spec("CONN-TRINO-CONNECTOR-R001")
 
 
 @pytest.fixture(autouse=True)
 def configured_client(monkeypatch):
     auth_module.close_client()
     monkeypatch.setattr(auth_module, "load_config", lambda: None)
-    monkeypatch.setenv("TRINO_MCP_BASE_URL", "https://service.example.invalid")
-    monkeypatch.setenv("TRINO_MCP_USER", "analyst")
-    monkeypatch.setenv("TRINO_MCP_TOKEN_REF", "env://SCAFFOLD_TEST_TOKEN")
+    monkeypatch.setenv("TRINO_CONNECTOR_BASE_URL", "https://service.example.invalid")
+    monkeypatch.setenv("TRINO_CONNECTOR_USER", "analyst")
+    monkeypatch.setenv("TRINO_CONNECTOR_TOKEN_REF", "env://SCAFFOLD_TEST_TOKEN")
     monkeypatch.setenv("SCAFFOLD_TEST_TOKEN", "test-token")
     monkeypatch.setenv("ENABLE_DELEGATION", "false")
-    monkeypatch.delenv("TRINO_MCP_ALLOW_PLAINTEXT", raising=False)
+    monkeypatch.delenv("TRINO_CONNECTOR_ALLOW_PLAINTEXT", raising=False)
     yield
     auth_module.close_client()
 
@@ -60,14 +60,14 @@ def test_trino_user_required(monkeypatch):
     with patch.object(auth_module, "resolve_tls_profile"):
         for missing in ("", "   "):
             auth_module.close_client()
-            monkeypatch.setenv("TRINO_MCP_USER", missing)
-            with pytest.raises(ValueError, match="TRINO_MCP_USER is required"):
+            monkeypatch.setenv("TRINO_CONNECTOR_USER", missing)
+            with pytest.raises(ValueError, match="TRINO_CONNECTOR_USER is required"):
                 auth_module.get_client()
 
 
 @pytest.mark.parametrize("value, expected", [("true", True), ("false", False)])
 def test_plaintext_setting_is_explicit(monkeypatch, value, expected):
-    monkeypatch.setenv("TRINO_MCP_ALLOW_PLAINTEXT", value)
+    monkeypatch.setenv("TRINO_CONNECTOR_ALLOW_PLAINTEXT", value)
     with (
         patch.object(auth_module, "resolve_tls_profile") as profile,
         patch.object(auth_module, "ApiClientTrino") as client_cls,
@@ -78,7 +78,7 @@ def test_plaintext_setting_is_explicit(monkeypatch, value, expected):
 
 
 def test_literal_credential_rejected_and_tls_cleaned(monkeypatch):
-    monkeypatch.setenv("TRINO_MCP_TOKEN_REF", "not-a-reference")
+    monkeypatch.setenv("TRINO_CONNECTOR_TOKEN_REF", "not-a-reference")
     tls = MagicMock()
     with patch.object(auth_module, "resolve_tls_profile", return_value=tls):
         with pytest.raises(SecretReferenceError):

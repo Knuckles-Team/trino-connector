@@ -2,84 +2,84 @@
   "applicable": true,
   "entries": [
     {
-      "bytes": 1778,
-      "canonical_url": "https://knuckles-team.github.io/trino-mcp/",
-      "markdown_url": "https://knuckles-team.github.io/trino-mcp/index.md",
-      "sha256": "e2b91ec1f3f9bf24c083af2e3d613255e48f9c099bbde430536712b0d30a88a4",
+      "bytes": 1844,
+      "canonical_url": "https://knuckles-team.github.io/trino-connector/",
+      "markdown_url": "https://knuckles-team.github.io/trino-connector/index.md",
+      "sha256": "6544547c47bae6962592cb21db76331595e8b23bd824db6cad23c21165ead32f",
       "source": "docs/index.md",
-      "url": "https://knuckles-team.github.io/trino-mcp/"
+      "url": "https://knuckles-team.github.io/trino-connector/"
     },
     {
-      "bytes": 2032,
-      "canonical_url": "https://knuckles-team.github.io/trino-mcp/overview/",
-      "markdown_url": "https://knuckles-team.github.io/trino-mcp/overview/index.md",
-      "sha256": "cd61cb4ba7be291be403d3875339c101eb0592d6115c9349d4854967a16a7e4f",
+      "bytes": 2086,
+      "canonical_url": "https://knuckles-team.github.io/trino-connector/overview/",
+      "markdown_url": "https://knuckles-team.github.io/trino-connector/overview/index.md",
+      "sha256": "fc9e0a6fc0124401eda1aa9365d39c0c60e56b51ef320c10538f16d850d7fb26",
       "source": "docs/overview.md",
-      "url": "https://knuckles-team.github.io/trino-mcp/overview/"
+      "url": "https://knuckles-team.github.io/trino-connector/overview/"
     },
     {
-      "bytes": 2400,
-      "canonical_url": "https://knuckles-team.github.io/trino-mcp/architecture/",
-      "markdown_url": "https://knuckles-team.github.io/trino-mcp/architecture/index.md",
-      "sha256": "41ecdd92e09261d44d5e8907eeb4670031b2002d240f2b40e2ae5acce9e15880",
+      "bytes": 2484,
+      "canonical_url": "https://knuckles-team.github.io/trino-connector/architecture/",
+      "markdown_url": "https://knuckles-team.github.io/trino-connector/architecture/index.md",
+      "sha256": "b6db82aa8bbcbc2ac7f293a10a2d49c0b98d38f699c86332345922abeafb341c",
       "source": "docs/architecture.md",
-      "url": "https://knuckles-team.github.io/trino-mcp/architecture/"
+      "url": "https://knuckles-team.github.io/trino-connector/architecture/"
     },
     {
-      "bytes": 723,
-      "canonical_url": "https://knuckles-team.github.io/trino-mcp/installation/",
-      "markdown_url": "https://knuckles-team.github.io/trino-mcp/installation/index.md",
-      "sha256": "627004d310fcd2d5b09b09d2bd6bc83f81879b72f8df0dcffd8a1bff7fceda43",
+      "bytes": 765,
+      "canonical_url": "https://knuckles-team.github.io/trino-connector/installation/",
+      "markdown_url": "https://knuckles-team.github.io/trino-connector/installation/index.md",
+      "sha256": "9470d9e7774da3821a5330bf13e1db1d577bdb364407c0aa27629568bb56c86b",
       "source": "docs/installation.md",
-      "url": "https://knuckles-team.github.io/trino-mcp/installation/"
+      "url": "https://knuckles-team.github.io/trino-connector/installation/"
     },
     {
-      "bytes": 4744,
-      "canonical_url": "https://knuckles-team.github.io/trino-mcp/deployment/",
-      "markdown_url": "https://knuckles-team.github.io/trino-mcp/deployment/index.md",
-      "sha256": "c8faed397edc24166f34ebd47276ef3fdd2416982201ee02b4137bd37568efd8",
+      "bytes": 5056,
+      "canonical_url": "https://knuckles-team.github.io/trino-connector/deployment/",
+      "markdown_url": "https://knuckles-team.github.io/trino-connector/deployment/index.md",
+      "sha256": "c4fe6dce06e74894d228059841066f091ae3644bc32c9dab1500862ef46aa7d4",
       "source": "docs/deployment.md",
-      "url": "https://knuckles-team.github.io/trino-mcp/deployment/"
+      "url": "https://knuckles-team.github.io/trino-connector/deployment/"
     },
     {
-      "bytes": 1759,
-      "canonical_url": "https://knuckles-team.github.io/trino-mcp/usage/",
-      "markdown_url": "https://knuckles-team.github.io/trino-mcp/usage/index.md",
-      "sha256": "13aa17917ef80ec2c21d352ccb5cebe5b297601d8a2903477d04126cba6c564c",
+      "bytes": 1813,
+      "canonical_url": "https://knuckles-team.github.io/trino-connector/usage/",
+      "markdown_url": "https://knuckles-team.github.io/trino-connector/usage/index.md",
+      "sha256": "11e3ad5ec096cc248c3cbf296a041525614650c300c07c02a1825ed3abc0d72f",
       "source": "docs/usage.md",
-      "url": "https://knuckles-team.github.io/trino-mcp/usage/"
+      "url": "https://knuckles-team.github.io/trino-connector/usage/"
     },
     {
-      "bytes": 709,
-      "canonical_url": "https://knuckles-team.github.io/trino-mcp/platform/",
-      "markdown_url": "https://knuckles-team.github.io/trino-mcp/platform/index.md",
-      "sha256": "b6652dec70212483002cde4bf3ae48dd2361c88c51c5b532037c692e0f837900",
+      "bytes": 721,
+      "canonical_url": "https://knuckles-team.github.io/trino-connector/platform/",
+      "markdown_url": "https://knuckles-team.github.io/trino-connector/platform/index.md",
+      "sha256": "1efb3ff83d76338ee55839db567f20d718f1d96880cba0924d534f4281ac3e8a",
       "source": "docs/platform.md",
-      "url": "https://knuckles-team.github.io/trino-mcp/platform/"
+      "url": "https://knuckles-team.github.io/trino-connector/platform/"
     },
     {
-      "bytes": 1828,
-      "canonical_url": "https://knuckles-team.github.io/trino-mcp/concepts/",
-      "markdown_url": "https://knuckles-team.github.io/trino-mcp/concepts/index.md",
-      "sha256": "029fc46bb70753cc5390a0e6069fb3a0b2dafcc9993086988113bcc761f503cd",
+      "bytes": 1846,
+      "canonical_url": "https://knuckles-team.github.io/trino-connector/concepts/",
+      "markdown_url": "https://knuckles-team.github.io/trino-connector/concepts/index.md",
+      "sha256": "c3d440ffdce4426f924afd2457ec3638abec9081123e079bd31e9d8617793cc0",
       "source": "docs/concepts.md",
-      "url": "https://knuckles-team.github.io/trino-mcp/concepts/"
+      "url": "https://knuckles-team.github.io/trino-connector/concepts/"
     },
     {
       "bytes": 1643,
-      "canonical_url": "https://knuckles-team.github.io/trino-mcp/glossary/",
-      "markdown_url": "https://knuckles-team.github.io/trino-mcp/glossary/index.md",
+      "canonical_url": "https://knuckles-team.github.io/trino-connector/glossary/",
+      "markdown_url": "https://knuckles-team.github.io/trino-connector/glossary/index.md",
       "sha256": "0c01322fff633a1d420fa3b0f4ee246124802f6b33bb0d4827b5d12fb9b56e09",
       "source": "docs/glossary.md",
-      "url": "https://knuckles-team.github.io/trino-mcp/glossary/"
+      "url": "https://knuckles-team.github.io/trino-connector/glossary/"
     },
     {
-      "bytes": 1122,
-      "canonical_url": "https://knuckles-team.github.io/trino-mcp/spec-delivery/",
-      "markdown_url": "https://knuckles-team.github.io/trino-mcp/spec-delivery/index.md",
-      "sha256": "8ef97d913fa6255b63d4d43610d19f3a3facd4e7402a67c6385ef19a32e2e0a6",
+      "bytes": 1134,
+      "canonical_url": "https://knuckles-team.github.io/trino-connector/spec-delivery/",
+      "markdown_url": "https://knuckles-team.github.io/trino-connector/spec-delivery/index.md",
+      "sha256": "6c7844ba4786f3c37a3f5badc025964c0504002b48ccfe677c25022a7b7253c9",
       "source": "docs/spec-delivery.md",
-      "url": "https://knuckles-team.github.io/trino-mcp/spec-delivery/"
+      "url": "https://knuckles-team.github.io/trino-connector/spec-delivery/"
     }
   ],
   "schema_version": "agent-readiness/v1",
