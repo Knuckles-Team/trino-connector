@@ -14,3 +14,14 @@ Scaffold generated: 2026-12-07. This is not a release or delivery date.
 - Modular subfolders for API wrappers (`api/`) and action-routed MCP tools (`mcp/`).
 - Material-theme mkdocs documentation site (7 standard pages).
 - Full pre-commit quality gate and flat `tests/` structure.
+- Outbound authentication modes through `TRINO_CONNECTOR_AUTH_MODE` (default
+  `none`: no `Authorization` header); `basic`, `jwt`, `oauth2` client-credentials,
+  and `certificate` modes; `kerberos` refuses with a named code until implemented.
+  Per-caller delegation keeps precedence. Rows
+  `CONN-TRINO-CONNECTOR-R014` through `CONN-TRINO-CONNECTOR-R021`.
+
+### Changed
+- Hard-cutover rename: distribution `trino-connector`, Python package
+  `trino_connector`, console script `trino-connector`, server-side settings
+  `TRINO_CONNECTOR_*`, and spec prefix `CONN-TRINO-CONNECTOR-`. No alias or shim
+  carries the previous name; the GitHub repository rename happens at landing.

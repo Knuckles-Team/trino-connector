@@ -24,7 +24,7 @@ the official Trino client was rejected because it bypasses the SDK's bounded tra
 - **Project Type**: connector — an MCP server package over a vendor HTTP API.
 - **Performance Goals**: no throughput target; the enforced bounds are the response-size cap, the response deadline, and the query row/deadline envelope.
 - **Constraints**: Trino 476 wire facts (raw SQL body on `/v1/statement`, required `X-Trino-User` identity header, anonymous `/v1/info`, no anonymous node/cluster endpoints); no TLS-verification bypass; the write switch defaults off.
-- **Scale/Scope**: twelve tools, thirteen specification rows, one repository; read-mostly surface with one gated write path.
+- **Scale/Scope**: twelve tools, twenty-one specification rows, one repository; read-mostly surface with one gated write path and one mode-selected authentication boundary.
 
 ## Constitution Check
 
@@ -97,11 +97,16 @@ scopes are recorded in [research.md](research.md).
   the pure classifier function.
 - Special cases: `EXPLAIN ANALYZE` classifies by its inner statement; `CREATE ... AS
   SELECT` is WRITE; cancel is lifecycle management, not a data write; in-band error
-  objects are sanitized before they leave the process.
+  objects are sanitized before they leave the process; the `none` authentication mode
+  sends no `Authorization` header; `kerberos` refuses with a named code until a later
+  row implements it; per-caller delegation keeps precedence over the static mode.
 - State: the server holds no state between requests; the only mutable handle is the
   caller-held query cursor; the query lifecycle is modelled in `data-model.md`.
 - Environment: configuration arrives only as server-side `TRINO_CONNECTOR_*` settings;
-  the write switch defaults off; TLS verification is never disabled.
+  the authentication mode (`TRINO_CONNECTOR_AUTH_MODE`) defaults to `none`; credentials
+  stay secret references; the write switch defaults off; TLS verification is never
+  disabled; a misconfigured mode refuses with one named `AuthModeError` code and a
+  message that names settings, never secret values.
 
 ## Phase 2: Task approach
 
@@ -111,6 +116,8 @@ consume them; the registration row (R003) precedes the served-surface rows (R004
 R006, R007, R009–R012). Tasks marked `[P]` are independent of each other and may run
 in parallel; each task names its row and its bound test. The boundary row (R011) and
 the stale-import row (R013) are gate-shaped and land with the surface they police.
+The authentication rows (R014–R021) land on the credential producer (R001): the mode
+dispatch ships with the per-mode header proofs and the served-tool wiring proof.
 
 ## Complexity Tracking
 
@@ -137,8 +144,9 @@ The change must meet these real gates, with their exact repository commands:
 Entry: the console script `trino-connector = "scion_sdk.cli:serve"` (`pyproject.toml:30`)
 serves the one `Connector` declared in `trino_connector/__init__.py:68`. The SDK builds the
 server, binds readiness (`trino_connector/mcp_server.py:12`), and registers the tools through
-`register_trino_tools` (`trino_connector/mcp/mcp_trino.py:90`). A tool call resolves the
-client through `get_client` (`trino_connector/auth.py:25`), reaches the vendor mapping
+`register_trino_tools` (`trino_connector/mcp/mcp_trino.py:97`). A tool call resolves the
+client through `get_client` (`trino_connector/auth.py:193`), which dispatches the
+configured authentication mode, reaches the vendor mapping
 (`trino_connector/api/api_client_trino.py:124`) over the bounded base transport
 (`trino_connector/api/api_client_base.py:65`), and submit paths cross the classifier
 (`trino_connector/statement_guard.py:259`) before the wire. The effect boundary is the

@@ -14,7 +14,7 @@
 | `CONCEPT:TRINO-002` | Catalog Browse | Read-only catalog/schema/table browsing over `system.metadata.catalogs`, `SHOW SCHEMAS`, and `information_schema`; Trino-specific surface separated from the generic `sql-mcp` connector |
 | `CONCEPT:TRINO-003` | Query Lifecycle | Distributed-query lifecycle on the `/v1/statement` protocol: bounded read submission, cursor polling, status from `system.runtime.queries`, and confirm-gated `system.runtime.kill_query` cancellation |
 | `CONCEPT:TRINO-004` | Cluster Information | Coordinator identity (`/v1/info`), node census (`system.runtime.nodes`), and query-state summary; no dependence on the unauthenticated `/v1/node` or `/v1/cluster` endpoints |
-| `CONCEPT:TRINO-005` | Credential Boundary | The Trino access identity, bearer reference, write switch, and row/timeout caps resolve server-side from `TRINO_CONNECTOR_*` settings only; no tool parameter carries a credential or identity |
+| `CONCEPT:TRINO-005` | Credential Boundary | The Trino access identity, the outbound authentication-mode credentials, write switch, and row/timeout caps resolve server-side from `TRINO_CONNECTOR_*` settings only; no tool parameter carries a credential or identity |
 
 ## Cross-Project References (from agent-utilities)
 

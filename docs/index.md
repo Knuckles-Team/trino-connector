@@ -18,9 +18,9 @@ one-tool-per-operation MCP connector with a statement-classifier write guard.
 tools: catalog browse, bounded read-only queries with cursor lifecycle,
 confirm-gated WRITE/DDL submission, and cluster information.
 
-Tools resolve `TRINO_CONNECTOR_BASE_URL`, `TRINO_CONNECTOR_USER`, `TRINO_CONNECTOR_TOKEN_REF`,
-and the SDK TLS profile when invoked. Discovery requires no vendor credentials
-or live service.
+Tools resolve `TRINO_CONNECTOR_BASE_URL`, `TRINO_CONNECTOR_USER`,
+`TRINO_CONNECTOR_AUTH_MODE` (with its mode settings), and the SDK TLS profile when invoked.
+Discovery requires no vendor credentials or live service.
 
 ## Explore the documentation
 

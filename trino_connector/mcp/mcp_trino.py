@@ -18,14 +18,13 @@ from typing import Any
 
 import httpx
 from fastmcp import FastMCP
-from fastmcp.dependencies import Depends
 from pydantic import Field
 from scion_sdk.config import setting
 from scion_sdk.mcp.concurrency import run_blocking
 from scion_sdk.privacy import sanitize_for_persistence
 
 from ..api import TrinoApiError
-from ..auth import get_client
+from ..auth import AuthModeError, get_client
 from ..statement_guard import (
     StatementClass,
     StatementGuardError,
@@ -39,6 +38,7 @@ _TABLE_DESC = "A table or view name (plain identifier)."
 _CLIENT_ERROR_TYPES = (
     TrinoApiError,
     StatementGuardError,
+    AuthModeError,
     ValueError,
     httpx.HTTPStatusError,
 )
@@ -52,6 +52,13 @@ def _bounded_text(value: Any, limit: int = 512) -> str:
 
 def _render_error(exc: BaseException) -> dict[str, Any]:
     """Classify an expected failure into one bounded, agent-readable error."""
+    if isinstance(exc, AuthModeError):
+        return {
+            "error": {
+                "code": exc.code,
+                "message": _bounded_text(exc.message, 256),
+            }
+        }
     if isinstance(exc, TrinoApiError):
         return {
             "error": {
@@ -94,9 +101,10 @@ def register_trino_tools(mcp: FastMCP):
     # Catalog browse (CONCEPT:TRINO-002)
     # ------------------------------------------------------------------
     @mcp.tool(tags={"catalog"})
-    async def trino_list_catalogs(client=Depends(get_client)) -> dict:
+    async def trino_list_catalogs() -> dict:
         """List every catalog this Trino coordinator serves. CONCEPT:TRINO-002"""
         try:
+            client = get_client()
             return await run_blocking(client.list_catalogs)
         except _CLIENT_ERROR_TYPES as exc:
             return _render_error(exc)
@@ -104,10 +112,10 @@ def register_trino_tools(mcp: FastMCP):
     @mcp.tool(tags={"catalog"})
     async def trino_list_schemas(
         catalog: str = Field(description=_CATALOG_DESC),
-        client=Depends(get_client),
     ) -> dict:
         """List the schemas inside one catalog. CONCEPT:TRINO-002"""
         try:
+            client = get_client()
             return await run_blocking(client.list_schemas, catalog)
         except _CLIENT_ERROR_TYPES as exc:
             return _render_error(exc)
@@ -116,10 +124,10 @@ def register_trino_tools(mcp: FastMCP):
     async def trino_list_tables(
         catalog: str = Field(description=_CATALOG_DESC),
         schema: str = Field(description=_SCHEMA_DESC),
-        client=Depends(get_client),
     ) -> dict:
         """List the tables and views of one schema. CONCEPT:TRINO-002"""
         try:
+            client = get_client()
             return await run_blocking(client.list_tables, catalog, schema)
         except _CLIENT_ERROR_TYPES as exc:
             return _render_error(exc)
@@ -129,10 +137,10 @@ def register_trino_tools(mcp: FastMCP):
         catalog: str = Field(description=_CATALOG_DESC),
         schema: str = Field(description=_SCHEMA_DESC),
         table: str = Field(description=_TABLE_DESC),
-        client=Depends(get_client),
     ) -> dict:
         """Describe one table's columns from information_schema. CONCEPT:TRINO-002"""
         try:
+            client = get_client()
             return await run_blocking(client.describe_table, catalog, schema, table)
         except _CLIENT_ERROR_TYPES as exc:
             return _render_error(exc)
@@ -142,10 +150,10 @@ def register_trino_tools(mcp: FastMCP):
         catalog: str = Field(description=_CATALOG_DESC),
         schema: str = Field(description=_SCHEMA_DESC),
         table: str = Field(description=_TABLE_DESC),
-        client=Depends(get_client),
     ) -> dict:
         """Show the column statistics Trino holds for one table. CONCEPT:TRINO-002"""
         try:
+            client = get_client()
             return await run_blocking(client.show_stats, catalog, schema, table)
         except _CLIENT_ERROR_TYPES as exc:
             return _render_error(exc)
@@ -165,7 +173,6 @@ def register_trino_tools(mcp: FastMCP):
         schema: str | None = Field(
             default=None, description="Optional default schema for the statement."
         ),
-        client=Depends(get_client),
     ) -> dict:
         """Run one read-only statement with a bounded rows/timeout envelope.
 
@@ -189,6 +196,7 @@ def register_trino_tools(mcp: FastMCP):
                 }
             }
         try:
+            client = get_client()
             return await run_blocking(
                 client.run_query,
                 statement,
@@ -205,7 +213,6 @@ def register_trino_tools(mcp: FastMCP):
         query_id: str = Field(
             description="The Trino query id (e.g. '20261208_040145_00000_yf9b8')."
         ),
-        client=Depends(get_client),
     ) -> dict:
         """Report one query's runtime state, timings, and error class.
 
@@ -213,6 +220,7 @@ def register_trino_tools(mcp: FastMCP):
         returned. CONCEPT:TRINO-003
         """
         try:
+            client = get_client()
             return await run_blocking(client.query_status, query_id)
         except _CLIENT_ERROR_TYPES as exc:
             return _render_error(exc)
@@ -228,7 +236,6 @@ def register_trino_tools(mcp: FastMCP):
             description="Must be true to cancel; cancellation is lifecycle "
             "management, not a data write.",
         ),
-        client=Depends(get_client),
     ) -> dict:
         """Cancel one running query via system.runtime.kill_query. CONCEPT:TRINO-003"""
         if confirm is not True:
@@ -239,6 +246,7 @@ def register_trino_tools(mcp: FastMCP):
                 }
             }
         try:
+            client = get_client()
             return await run_blocking(client.cancel_query, query_id)
         except _CLIENT_ERROR_TYPES as exc:
             return _render_error(exc)
@@ -261,7 +269,6 @@ def register_trino_tools(mcp: FastMCP):
         schema: str | None = Field(
             default=None, description="Optional default schema for the statement."
         ),
-        client=Depends(get_client),
     ) -> dict:
         """Submit one gated WRITE/DDL statement to the write path.
 
@@ -309,6 +316,7 @@ def register_trino_tools(mcp: FastMCP):
                 }
             }
         try:
+            client = get_client()
             return await run_blocking(
                 client.run_write_statement,
                 statement,
@@ -323,23 +331,25 @@ def register_trino_tools(mcp: FastMCP):
     # Cluster and node information (CONCEPT:TRINO-004)
     # ------------------------------------------------------------------
     @mcp.tool(tags={"cluster"})
-    async def trino_server_info(client=Depends(get_client)) -> dict:
+    async def trino_server_info() -> dict:
         """Report the coordinator's server identity from /v1/info. CONCEPT:TRINO-004"""
         try:
+            client = get_client()
             return await run_blocking(client.get_server_info)
         except _CLIENT_ERROR_TYPES as exc:
             return _render_error(exc)
 
     @mcp.tool(tags={"cluster"})
-    async def trino_list_nodes(client=Depends(get_client)) -> dict:
+    async def trino_list_nodes() -> dict:
         """List the cluster's nodes from system.runtime.nodes. CONCEPT:TRINO-004"""
         try:
+            client = get_client()
             return await run_blocking(client.list_nodes)
         except _CLIENT_ERROR_TYPES as exc:
             return _render_error(exc)
 
     @mcp.tool(tags={"cluster"})
-    async def trino_cluster_summary(client=Depends(get_client)) -> dict:
+    async def trino_cluster_summary() -> dict:
         """Summarize the cluster: server identity, nodes, query-state census.
 
         Trino 476 exposes no anonymous /v1/node or /v1/cluster endpoint, so
@@ -347,6 +357,7 @@ def register_trino_tools(mcp: FastMCP):
         instead. CONCEPT:TRINO-004
         """
         try:
+            client = get_client()
             return await run_blocking(client.cluster_summary)
         except _CLIENT_ERROR_TYPES as exc:
             return _render_error(exc)

@@ -61,7 +61,8 @@ matching `mcp_config.json` below.
       "env": {
         "TRINO_CONNECTOR_BASE_URL": "https://trino.example.invalid",
         "TRINO_CONNECTOR_USER": "service-account",
-        "TRINO_CONNECTOR_TOKEN_REF": "<env://TRINO_CONNECTOR_TOKEN>",
+        "TRINO_CONNECTOR_AUTH_MODE": "jwt",
+        "TRINO_CONNECTOR_JWT_REF": "<env://TRINO_CONNECTOR_JWT_TOKEN>",
         "TRINO_CONNECTOR_ALLOW_WRITES": "false"
       }
     }

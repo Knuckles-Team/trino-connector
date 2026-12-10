@@ -114,6 +114,28 @@ keep the examples below aligned with that schema.
 
 <!-- MCP-TOOLS-TABLE:END -->
 
+## Authentication modes
+
+`TRINO_CONNECTOR_AUTH_MODE` selects the outbound credential scheme; it
+defaults to `none`. Every mode keeps the Trino access identity
+(`X-Trino-User`) and never takes a credential as a tool parameter.
+Misconfiguration refuses with one named code (`auth_mode_unknown`,
+`auth_config_incomplete`, `auth_mode_not_implemented`); a refusal never
+carries a resolved secret.
+
+| Mode | Settings | Outbound headers |
+|---|---|---|
+| `none` (default) | — | none (identity headers only) |
+| `basic` | `TRINO_CONNECTOR_BASIC_USER_REF`, `TRINO_CONNECTOR_BASIC_PASSWORD_REF` | `Authorization: Basic …` |
+| `jwt` | `TRINO_CONNECTOR_JWT_REF` | `Authorization: Bearer …` |
+| `oauth2` | exactly one of `TRINO_CONNECTOR_OAUTH2_TOKEN_URL` / `TRINO_CONNECTOR_OAUTH2_ISSUER`, plus `TRINO_CONNECTOR_OAUTH2_CLIENT_ID`, `TRINO_CONNECTOR_OAUTH2_CLIENT_SECRET_REF`; optional `TRINO_CONNECTOR_OAUTH2_AUDIENCE`, `TRINO_CONNECTOR_OAUTH2_SCOPE` | `Authorization: Bearer …` from the client-credentials grant |
+| `kerberos` | not implemented; selecting it refuses with `auth_mode_not_implemented` | — |
+| `certificate` | the SDK TLS profile for the `trino` service (`TRINO_CLIENT_CERT`, `TRINO_CLIENT_KEY`, or their `_REF` forms) | none (the transport authenticates) |
+
+Per-caller delegation keeps precedence over the static mode: with
+`ENABLE_DELEGATION=true` the SDK `DelegatedTokenAuth` resolves the verified
+caller per request, whatever `TRINO_CONNECTOR_AUTH_MODE` says.
+
 ## MCP configuration
 
 The server supports local `stdio` and authenticated `streamable-http` deployments.
@@ -129,7 +151,8 @@ resolved values in client configuration.
       "env": {
         "TRINO_CONNECTOR_BASE_URL": "https://trino.example.invalid",
         "TRINO_CONNECTOR_USER": "service-account",
-        "TRINO_CONNECTOR_TOKEN_REF": "<env://TRINO_CONNECTOR_TOKEN>",
+        "TRINO_CONNECTOR_AUTH_MODE": "jwt",
+        "TRINO_CONNECTOR_JWT_REF": "<env://TRINO_CONNECTOR_JWT_TOKEN>",
         "TRINO_CONNECTOR_ALLOW_WRITES": "false"
       }
     }
@@ -155,7 +178,7 @@ it is documentation-only and is never contacted by the generator.
         "PORT": "8000",
         "TRINO_CONNECTOR_BASE_URL": "https://trino.example.invalid",
         "TRINO_CONNECTOR_USER": "service-account",
-        "TRINO_CONNECTOR_TOKEN_REF": "<env://TRINO_CONNECTOR_TOKEN>",
+        "TRINO_CONNECTOR_AUTH_MODE": "none",
         "TRINO_CONNECTOR_ALLOW_WRITES": "false"
       }
     }

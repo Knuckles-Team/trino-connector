@@ -78,8 +78,8 @@
     "mkdocs_sha256": "381792975efeace3080a2d5fc6dd0b3e4c67c3588958719c62bf2aa584298ee8",
     "pages": [
       {
-        "bytes": 1844,
-        "sha256": "6544547c47bae6962592cb21db76331595e8b23bd824db6cad23c21165ead32f",
+        "bytes": 1869,
+        "sha256": "53ec22d2f8345ccf937df199cca413786be7666803a207d5fd4538df55e0028f",
         "source": "docs/index.md"
       },
       {
@@ -98,13 +98,13 @@
         "source": "docs/installation.md"
       },
       {
-        "bytes": 5056,
-        "sha256": "c4fe6dce06e74894d228059841066f091ae3644bc32c9dab1500862ef46aa7d4",
+        "bytes": 5102,
+        "sha256": "d6c77260b50a27972c0e60f6a3848119468ef62d77a09da3534291aab3355f66",
         "source": "docs/deployment.md"
       },
       {
-        "bytes": 1813,
-        "sha256": "11e3ad5ec096cc248c3cbf296a041525614650c300c07c02a1825ed3abc0d72f",
+        "bytes": 1869,
+        "sha256": "9b586dd09063212ac20265360269a27a4beeff3ae221fdf75dae168b80ec44ef",
         "source": "docs/usage.md"
       },
       {
@@ -113,8 +113,8 @@
         "source": "docs/platform.md"
       },
       {
-        "bytes": 1846,
-        "sha256": "c3d440ffdce4426f924afd2457ec3638abec9081123e079bd31e9d8617793cc0",
+        "bytes": 1874,
+        "sha256": "4c7ddc20c7afbac8d0998f7dbce4fb65458353e658c237340cb722ace2425de4",
         "source": "docs/concepts.md"
       },
       {

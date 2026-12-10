@@ -64,7 +64,7 @@ def trino_client_factory():
 def trino_tool_server(monkeypatch):
     """A real MCP server whose get_client resolves to a mock-transport client.
 
-    Exercises the full MCP stack (schema validation, Depends injection,
+    Exercises the full MCP stack (schema validation, client resolution,
     dispatch) with no network: the SDK's own auth resolution runs, but the
     vendor client factory is swapped for one bound to an httpx.MockTransport
     whose handler the test controls through ``state["handler"]``.
@@ -96,8 +96,7 @@ def trino_tool_server(monkeypatch):
     monkeypatch.setattr(auth_module, "ApiClientTrino", client_factory)
     monkeypatch.setenv("TRINO_CONNECTOR_BASE_URL", TRINO_BASE_URL)
     monkeypatch.setenv("TRINO_CONNECTOR_USER", TRINO_TEST_USER)
-    monkeypatch.setenv("TRINO_CONNECTOR_TOKEN_REF", "env://TRINO_TEST_TOKEN")
-    monkeypatch.setenv("TRINO_TEST_TOKEN", "test-token")
+    monkeypatch.delenv("TRINO_CONNECTOR_AUTH_MODE", raising=False)
     monkeypatch.setenv("ENABLE_DELEGATION", "false")
     monkeypatch.setenv("TRINO_CONNECTOR_ALLOW_WRITES", "false")
     monkeypatch.setattr("sys.argv", ["trino-connector"])

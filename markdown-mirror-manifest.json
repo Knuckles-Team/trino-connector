@@ -2,10 +2,10 @@
   "applicable": true,
   "entries": [
     {
-      "bytes": 1844,
+      "bytes": 1869,
       "canonical_url": "https://knuckles-team.github.io/trino-connector/",
       "markdown_url": "https://knuckles-team.github.io/trino-connector/index.md",
-      "sha256": "6544547c47bae6962592cb21db76331595e8b23bd824db6cad23c21165ead32f",
+      "sha256": "53ec22d2f8345ccf937df199cca413786be7666803a207d5fd4538df55e0028f",
       "source": "docs/index.md",
       "url": "https://knuckles-team.github.io/trino-connector/"
     },
@@ -34,18 +34,18 @@
       "url": "https://knuckles-team.github.io/trino-connector/installation/"
     },
     {
-      "bytes": 5056,
+      "bytes": 5102,
       "canonical_url": "https://knuckles-team.github.io/trino-connector/deployment/",
       "markdown_url": "https://knuckles-team.github.io/trino-connector/deployment/index.md",
-      "sha256": "c4fe6dce06e74894d228059841066f091ae3644bc32c9dab1500862ef46aa7d4",
+      "sha256": "d6c77260b50a27972c0e60f6a3848119468ef62d77a09da3534291aab3355f66",
       "source": "docs/deployment.md",
       "url": "https://knuckles-team.github.io/trino-connector/deployment/"
     },
     {
-      "bytes": 1813,
+      "bytes": 1869,
       "canonical_url": "https://knuckles-team.github.io/trino-connector/usage/",
       "markdown_url": "https://knuckles-team.github.io/trino-connector/usage/index.md",
-      "sha256": "11e3ad5ec096cc248c3cbf296a041525614650c300c07c02a1825ed3abc0d72f",
+      "sha256": "9b586dd09063212ac20265360269a27a4beeff3ae221fdf75dae168b80ec44ef",
       "source": "docs/usage.md",
       "url": "https://knuckles-team.github.io/trino-connector/usage/"
     },
@@ -58,10 +58,10 @@
       "url": "https://knuckles-team.github.io/trino-connector/platform/"
     },
     {
-      "bytes": 1846,
+      "bytes": 1874,
       "canonical_url": "https://knuckles-team.github.io/trino-connector/concepts/",
       "markdown_url": "https://knuckles-team.github.io/trino-connector/concepts/index.md",
-      "sha256": "c3d440ffdce4426f924afd2457ec3638abec9081123e079bd31e9d8617793cc0",
+      "sha256": "4c7ddc20c7afbac8d0998f7dbce4fb65458353e658c237340cb722ace2425de4",
       "source": "docs/concepts.md",
       "url": "https://knuckles-team.github.io/trino-connector/concepts/"
     },

@@ -8,7 +8,7 @@ surface and the boundary is recorded as `CONN-TRINO-CONNECTOR-R011`.
 
 Component: Connector integration
 References: [Connector SDK](https://github.com/Knuckles-Team/scion-sdk/tree/main/specs)
-Code: ../../trino_connector/auth.py ../../trino_connector/api/api_client_base.py ../../trino_connector/api/api_client_trino.py ../../trino_connector/statement_guard.py ../../tests/test_auth.py ../../tests/test_api_wrapper.py ../../trino_connector/mcp_server.py ../../trino_connector/mcp/mcp_trino.py ../../trino_connector/kg_ingest.py ../../tests/test_trino_connector_validation.py ../../tests/test_kg_ingest.py ../../tests/test_statement_guard.py ../../tests/test_write_gate.py ../../scripts/generate_tool_schemas.py
+Code: ../../trino_connector/auth.py ../../trino_connector/api/api_client_base.py ../../trino_connector/api/api_client_trino.py ../../trino_connector/statement_guard.py ../../tests/test_auth.py ../../tests/test_auth_modes.py ../../tests/test_api_wrapper.py ../../trino_connector/mcp_server.py ../../trino_connector/mcp/mcp_trino.py ../../trino_connector/kg_ingest.py ../../tests/test_trino_connector_validation.py ../../tests/test_kg_ingest.py ../../tests/test_statement_guard.py ../../tests/test_write_gate.py ../../scripts/generate_tool_schemas.py
 
 ## User Scenarios & Testing
 
@@ -23,6 +23,7 @@ operation is a typed, testable tool.
 1. **Given** a server configured with `TRINO_CONNECTOR_*` settings, **When** a caller invokes any tool, **Then** the client is built from the server-side identity and the call stays inside the origin, TLS, deadline, and response-size limits.
 2. **Given** the served connector package, **When** the console script starts, **Then** the server exposes the twelve typed tools plus the packaged prompts, skills, ontology, and manifest.
 3. **Given** the repository tree, **When** the contract gate runs, **Then** retired imports and retired settings are rejected before any code runs.
+4. **Given** `TRINO_CONNECTOR_AUTH_MODE` set to a supported mode, **When** a caller invokes any tool, **Then** the outbound request carries that mode's exact credential headers, and a misconfiguration refuses with one named code before any request leaves the process.
 
 ### User Story 2 - A safe distributed-SQL surface (Priority: P2)
 
@@ -52,6 +53,9 @@ the engine standing behind the connector without leaving the served surface.
 - Redirects, off-origin requests, and TLS-verification downgrades are refused by the bounded transport.
 - A status or cancel call for an unknown or already-terminal query id reports not-found instead of failing opaquely.
 - A missing `TRINO_CONNECTOR_BASE_URL` or `TRINO_CONNECTOR_USER` fails client construction before any request leaves the process.
+- An unknown `TRINO_CONNECTOR_AUTH_MODE` value refuses with `AUTH_MODE_UNKNOWN` before any request leaves the process.
+- Selecting `kerberos` refuses with `AUTH_MODE_NOT_IMPLEMENTED`; no request is sent and no stack trace surfaces.
+- A resolved secret never appears in a refusal message, a log record, or a repr; refusals name only settings.
 - A response without a content length is still bounded by the streaming response cap.
 
 ## Requirements
@@ -68,6 +72,7 @@ the engine standing behind the connector without leaving the served surface.
 - **FR-010**: Read-only cluster tools report server info, the node census, and a composed cluster summary. Rows: `CONN-TRINO-CONNECTOR-R010`.
 - **FR-011**: This package owns the Trino-specific surface; the generic SQL surface stays with sql-mcp and no cross-import exists. Rows: `CONN-TRINO-CONNECTOR-R011`.
 - **FR-012**: The repository statically rejects retired connector imports and retired settings. Rows: `CONN-TRINO-CONNECTOR-R013`.
+- **FR-013**: `TRINO_CONNECTOR_AUTH_MODE` selects the outbound authentication scheme; the default `none` sends no `Authorization` header; per-caller delegation keeps precedence. Rows: `CONN-TRINO-CONNECTOR-R014`, `CONN-TRINO-CONNECTOR-R015`, `CONN-TRINO-CONNECTOR-R016`, `CONN-TRINO-CONNECTOR-R017`, `CONN-TRINO-CONNECTOR-R018`, `CONN-TRINO-CONNECTOR-R019`, `CONN-TRINO-CONNECTOR-R020`, `CONN-TRINO-CONNECTOR-R021`.
 
 ## Success Criteria
 
@@ -75,6 +80,7 @@ the engine standing behind the connector without leaving the served surface.
 - **SC-002**: Every served tool schema is free of credential-like parameters under a full schema walk. Rows: `CONN-TRINO-CONNECTOR-R012`.
 - **SC-003**: No WRITE or DDL statement reaches the wire without both gates; the adversarial classifier corpus rejects every ambiguous payload. Rows: `CONN-TRINO-CONNECTOR-R008`, `CONN-TRINO-CONNECTOR-R009`.
 - **SC-004**: The live tool contracts and packaged content inventory validate under the schema check without invoking vendor operations. Rows: `CONN-TRINO-CONNECTOR-R003`, `CONN-TRINO-CONNECTOR-R004`.
+- **SC-005**: Every mode's recorded request carries its exact headers, the default mode carries no `Authorization` header, and every misconfiguration refuses with a named code. Rows: `CONN-TRINO-CONNECTOR-R014`, `CONN-TRINO-CONNECTOR-R015`, `CONN-TRINO-CONNECTOR-R016`, `CONN-TRINO-CONNECTOR-R017`, `CONN-TRINO-CONNECTOR-R018`, `CONN-TRINO-CONNECTOR-R019`, `CONN-TRINO-CONNECTOR-R020`, `CONN-TRINO-CONNECTOR-R021`.
 
 ## Assumptions
 

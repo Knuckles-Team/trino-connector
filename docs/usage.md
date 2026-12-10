@@ -26,8 +26,9 @@ confirm-gated, switch-gated write path enforced at the tool layer.
 ## As a CLI
 
 Configure `TRINO_CONNECTOR_BASE_URL`, `TRINO_CONNECTOR_USER` (the Trino access identity),
-`TRINO_CONNECTOR_TOKEN_REF`, and one SDK TLS profile selector through
-operator-provided settings, then run `trino-connector --transport stdio`.
+`TRINO_CONNECTOR_AUTH_MODE` (the outbound authentication scheme; `none` by default), and
+one SDK TLS profile selector through operator-provided settings, then run
+`trino-connector --transport stdio`.
 
 ### Explicit HTTP endpoint
 
