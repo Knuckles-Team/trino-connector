@@ -54,7 +54,7 @@ the engine standing behind the connector without leaving the served surface.
 - A status or cancel call for an unknown or already-terminal query id reports not-found instead of failing opaquely.
 - A missing `TRINO_CONNECTOR_BASE_URL`, or a missing `TRINO_CONNECTOR_USER` outside the default `none` mode, fails client construction before any request leaves the process.
 - An unknown `TRINO_CONNECTOR_AUTH_MODE` value refuses with `AUTH_MODE_UNKNOWN` before any request leaves the process.
-- Selecting `kerberos` refuses with `AUTH_MODE_NOT_IMPLEMENTED`; no request is sent and no stack trace surfaces.
+- `kerberos` mode authenticates with SPNEGO Negotiate through the SDK Kerberos helper; an incomplete configuration, or an installed scion-sdk release without the helper, refuses with one named code before any request is sent, and no stack trace surfaces.
 - In `none` mode with no `TRINO_CONNECTOR_USER`, requests carry neither an `Authorization` nor an `X-Trino-User` header.
 - A resolved secret never appears in a refusal message, a log record, or a repr; refusals name only settings.
 - A response without a content length is still bounded by the streaming response cap.
