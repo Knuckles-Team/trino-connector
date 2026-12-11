@@ -7,6 +7,7 @@ validation, and same-origin enforcement on pagination URLs.
 
 import httpx
 import pytest
+from scion_sdk.exceptions import RefusalError
 
 from tests.conftest import statement_page
 from trino_connector.api import TrinoApiError
@@ -193,7 +194,7 @@ def test_run_query_rejects_non_reads(trino_client_factory):
         "SET SESSION x = 1",
         "SELECT 1; SELECT 2",
     ):
-        with pytest.raises(ValueError):
+        with pytest.raises((ValueError, RefusalError)):
             client.run_query(statement)
     assert seen == []
 
@@ -290,7 +291,7 @@ def test_query_status_rejects_bad_ids_before_request(trino_client_factory):
     seen = []
     client = trino_client_factory(_multi_page_handler([], seen))
     for bad in BAD_QUERY_IDS:
-        with pytest.raises(ValueError):
+        with pytest.raises(RefusalError):
             client.query_status(bad)
     assert seen == []
 
@@ -369,7 +370,7 @@ def test_cancel_query_rejects_bad_ids_before_request(trino_client_factory):
     seen = []
     client = trino_client_factory(_multi_page_handler([], seen))
     for bad in BAD_QUERY_IDS:
-        with pytest.raises(ValueError):
+        with pytest.raises(RefusalError):
             client.cancel_query(bad)
     assert seen == []
 

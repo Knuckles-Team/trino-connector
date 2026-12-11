@@ -20,6 +20,7 @@ import httpx
 from fastmcp import FastMCP
 from pydantic import Field
 from scion_sdk.config import setting
+from scion_sdk.exceptions import RefusalError
 from scion_sdk.mcp.concurrency import run_blocking
 from scion_sdk.privacy import sanitize_for_persistence
 
@@ -39,6 +40,7 @@ _CLIENT_ERROR_TYPES = (
     TrinoApiError,
     StatementGuardError,
     AuthModeError,
+    RefusalError,
     ValueError,
     httpx.HTTPStatusError,
 )
@@ -69,6 +71,8 @@ def _render_error(exc: BaseException) -> dict[str, Any]:
         }
     if isinstance(exc, StatementGuardError):
         return {"error": {"code": "statement_rejected", "message": _bounded_text(exc)}}
+    if isinstance(exc, RefusalError):
+        return {"error": {"code": exc.reason, "message": _bounded_text(exc)}}
     if isinstance(exc, httpx.HTTPStatusError):
         return {
             "error": {
