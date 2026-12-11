@@ -9,6 +9,8 @@ tool call path and its refusal renders as a bounded error payload.
 """
 
 import base64
+import sys
+from types import ModuleType
 from unittest.mock import MagicMock
 
 import httpx
@@ -69,6 +71,25 @@ def mode_client(monkeypatch):
     auth_module.close_client()
     yield auth_module, state, monkeypatch
     auth_module.close_client()
+
+
+def _stub_sdk_kerberos(monkeypatch, factory):
+    """Point ``scion_sdk.auth.kerberos`` at a stub, or block it with ``None``.
+
+    The released pin carries no helper module; the stub proves the mapping
+    and the blocked module proves the named refusal, whichever release the
+    environment installs.
+    """
+    import scion_sdk.auth as sdk_auth
+
+    if factory is None:
+        monkeypatch.delattr(sdk_auth, "kerberos", raising=False)
+        monkeypatch.setitem(sys.modules, "scion_sdk.auth.kerberos", None)
+        return
+    module = ModuleType("scion_sdk.auth.kerberos")
+    module.kerberos_auth = factory
+    monkeypatch.setattr(sdk_auth, "kerberos", module, raising=False)
+    monkeypatch.setitem(sys.modules, "scion_sdk.auth.kerberos", module)
 
 
 def _trino_request(mode_client):
@@ -178,13 +199,60 @@ def test_oauth2_mode_mints_and_sends_a_bearer_token(mode_client, monkeypatch):
 
 
 @pytest.mark.spec("CONN-TRINO-CONNECTOR-R019")
-def test_kerberos_mode_refuses_with_named_code(mode_client):
-    """kerberos is not implemented: one named refusal, no request sent."""
+def test_kerberos_mode_builds_from_the_sdk_helper(mode_client, monkeypatch):
+    """kerberos mode: the settings map onto the SDK helper and its auth travels."""
+    auth_module, _, _ = mode_client
+    recorded: dict = {}
+
+    def fake_kerberos_auth(**kwargs):
+        recorded.update(kwargs)
+
+        class _Negotiate(httpx.Auth):
+            def auth_flow(self, request):
+                request.headers["Authorization"] = "Negotiate lane-token"
+                yield request
+
+        return _Negotiate()
+
+    _stub_sdk_kerberos(monkeypatch, fake_kerberos_auth)
+    monkeypatch.setenv("TRINO_CONNECTOR_AUTH_MODE", "kerberos")
+    monkeypatch.setenv("TRINO_CONNECTOR_KERBEROS_PRINCIPAL", "lane-svc@EXAMPLE")
+    monkeypatch.setenv("TRINO_CONNECTOR_KERBEROS_KEYTAB_REF", "env://LANE_KEYTAB")
+    monkeypatch.setenv("TRINO_CONNECTOR_KERBEROS_SERVICE", "trino")
+    monkeypatch.setenv("TRINO_CONNECTOR_KERBEROS_HOST", "trino.example.test")
+    request = _trino_request(mode_client)
+    assert recorded == {
+        "principal": "lane-svc@EXAMPLE",
+        "keytab_ref": "env://LANE_KEYTAB",
+        "cache": "",
+        "service": "trino",
+        "host": "trino.example.test",
+    }
+    assert request.headers["authorization"] == "Negotiate lane-token"
+
+
+@pytest.mark.spec("CONN-TRINO-CONNECTOR-R019")
+def test_kerberos_mode_refuses_when_the_sdk_helper_is_absent(mode_client):
+    """Without the SDK helper the mode refuses by name and sends nothing."""
     auth_module, state, monkeypatch = mode_client
+    _stub_sdk_kerberos(monkeypatch, None)
     monkeypatch.setenv("TRINO_CONNECTOR_AUTH_MODE", "kerberos")
     with pytest.raises(auth_module.AuthModeError) as exc_info:
         auth_module.get_client()
     assert exc_info.value.code == "auth_mode_not_implemented"
+    assert "scion_sdk.auth.kerberos" in exc_info.value.message
+    assert state["seen"] == []
+
+
+@pytest.mark.spec("CONN-TRINO-CONNECTOR-R019")
+def test_kerberos_mode_refuses_an_incomplete_configuration(mode_client):
+    """The principal and exactly one credential source are required."""
+    auth_module, state, monkeypatch = mode_client
+    _stub_sdk_kerberos(monkeypatch, lambda **kwargs: httpx.Auth())
+    monkeypatch.setenv("TRINO_CONNECTOR_AUTH_MODE", "kerberos")
+    with pytest.raises(auth_module.AuthModeError) as exc_info:
+        auth_module.get_client()
+    assert exc_info.value.code == "auth_config_incomplete"
     assert state["seen"] == []
 
 
@@ -284,6 +352,7 @@ async def test_served_tool_runs_the_mode_dispatch(trino_tool_server, monkeypatch
 async def test_served_tool_renders_a_named_refusal(trino_tool_server, monkeypatch):
     """Hot-path proof: the refusal code reaches the caller as an error payload."""
     server, state = trino_tool_server
+    _stub_sdk_kerberos(monkeypatch, None)
     monkeypatch.setenv("TRINO_CONNECTOR_AUTH_MODE", "kerberos")
     state["handler"] = lambda request: pytest.fail("no request may be sent")
     payload = result_payload(await call_tool(server, "trino_list_catalogs", {}))

@@ -16,8 +16,10 @@ Scaffold generated: 2026-12-07. This is not a release or delivery date.
 - Full pre-commit quality gate and flat `tests/` structure.
 - Outbound authentication modes through `TRINO_CONNECTOR_AUTH_MODE` (default
   `none`: no `Authorization` header and an optional identity header); `basic`,
-  `jwt`, `oauth2` client-credentials, and `certificate` modes; `kerberos` refuses
-  with a named code until implemented. Per-caller delegation keeps precedence.
+  `jwt`, `oauth2` client-credentials, `kerberos` SPNEGO Negotiate through the
+  SDK Kerberos helper (activated by the scion-sdk release that carries
+  `scion_sdk.auth.kerberos`; a release without it refuses with a named code),
+  and `certificate` modes. Per-caller delegation keeps precedence.
   Rows `CONN-TRINO-CONNECTOR-R014` through `CONN-TRINO-CONNECTOR-R021`.
 
 ### Changed

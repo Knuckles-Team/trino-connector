@@ -129,7 +129,7 @@ refuses with one named code (`auth_mode_unknown`, `auth_config_incomplete`,
 | `basic` | `TRINO_CONNECTOR_BASIC_USER_REF`, `TRINO_CONNECTOR_BASIC_PASSWORD_REF` | `Authorization: Basic …` |
 | `jwt` | `TRINO_CONNECTOR_JWT_REF` | `Authorization: Bearer …` |
 | `oauth2` | exactly one of `TRINO_CONNECTOR_OAUTH2_TOKEN_URL` / `TRINO_CONNECTOR_OAUTH2_ISSUER`, plus `TRINO_CONNECTOR_OAUTH2_CLIENT_ID`, `TRINO_CONNECTOR_OAUTH2_CLIENT_SECRET_REF`; optional `TRINO_CONNECTOR_OAUTH2_AUDIENCE`, `TRINO_CONNECTOR_OAUTH2_SCOPE` | `Authorization: Bearer …` from the client-credentials grant |
-| `kerberos` | not implemented; selecting it refuses with `auth_mode_not_implemented` | — |
+| `kerberos` | `TRINO_CONNECTOR_KERBEROS_PRINCIPAL`, exactly one of `TRINO_CONNECTOR_KERBEROS_KEYTAB_REF` / `TRINO_CONNECTOR_KERBEROS_CACHE`; optional `TRINO_CONNECTOR_KERBEROS_SERVICE` (default `HTTP`), `TRINO_CONNECTOR_KERBEROS_HOST` | `Authorization: Negotiate …` (SPNEGO, via the SDK Kerberos helper; requires a scion-sdk release carrying `scion_sdk.auth.kerberos` — a release without it refuses with `auth_mode_not_implemented`) |
 | `certificate` | the SDK TLS profile for the `trino` service (`TRINO_CLIENT_CERT`, `TRINO_CLIENT_KEY`, or their `_REF` forms) | none (the transport authenticates) |
 
 Per-caller delegation keeps precedence over the static mode: with
