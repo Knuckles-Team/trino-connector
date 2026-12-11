@@ -28,3 +28,4 @@ names its row and the bound test that proves it.
 - [ ] T019 [P] [US1] CONN-TRINO-CONNECTOR-R019 Refuse the unimplemented kerberos mode with one named code; tests/test_auth_modes.py::test_kerberos_mode_refuses_with_named_code must observe the refusal and that no request is sent.
 - [ ] T020 [P] [US1] CONN-TRINO-CONNECTOR-R020 Authenticate the transport with the TLS-profile client certificate; tests/test_auth_modes.py::test_certificate_mode_needs_a_client_certificate plus test_certificate_mode_with_a_certificate_sends_no_header must cover the refusal and the header-free request.
 - [ ] T021 [US1] CONN-TRINO-CONNECTOR-R021 Keep per-caller delegation ahead of the static mode; tests/test_auth.py::test_delegation_uses_per_request_auth plus test_misconfigured_delegation_refuses_with_named_code must cover the precedence and the named refusal.
+- [x] T022 [US1] CONN-TRINO-CONNECTOR-R022 Serve the scion-sdk 0.16 line: move the pin, relock, and bind the test.

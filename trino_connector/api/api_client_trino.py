@@ -26,6 +26,7 @@ from typing import Any
 from urllib.parse import urlsplit
 
 import httpx
+from scion_sdk.exceptions import RefusalError
 
 from ..statement_guard import StatementClass, classify_statement
 from .api_client_base import ApiClientBase, _origin
@@ -69,13 +70,14 @@ def validate_identifier(value: Any, kind: str) -> str:
     name real catalogs, schemas, and tables, and nothing else may reach SQL.
     """
     if not isinstance(value, str) or len(value) > 128:
-        raise ValueError(f"Invalid {kind} identifier")
+        raise RefusalError("invalid_request", f"Invalid {kind} identifier")
     normalized = value.strip().lower()
     if not _IDENTIFIER_RE.fullmatch(normalized):
-        raise ValueError(
+        raise RefusalError(
+            "invalid_request",
             f"Invalid {kind} identifier {value!r}: expected a plain Trino "
             "identifier (lowercase letters, digits, underscore; not starting "
-            "with a digit); quoted identifiers are not accepted"
+            "with a digit); quoted identifiers are not accepted",
         )
     return normalized
 
@@ -83,7 +85,7 @@ def validate_identifier(value: Any, kind: str) -> str:
 def validate_query_id(value: Any) -> str:
     """Return the query id or reject it; the charset makes SQL-literal use safe."""
     if not isinstance(value, str) or not _QUERY_ID_RE.fullmatch(value.strip()):
-        raise ValueError(f"Invalid Trino query id {value!r}")
+        raise RefusalError("invalid_request", f"Invalid Trino query id {value!r}")
     return value.strip()
 
 
@@ -264,7 +266,7 @@ class ApiClientTrino(ApiClientBase):
         """Cancel a query this client stopped paging; report whether it landed."""
         try:
             self._kill(query_id, reason="trino-connector bounded read envelope")
-        except (TrinoApiError, ValueError, httpx.HTTPStatusError):
+        except (TrinoApiError, RefusalError, ValueError, httpx.HTTPStatusError):
             return False
         return True
 
@@ -295,9 +297,10 @@ class ApiClientTrino(ApiClientBase):
     ) -> dict[str, Any]:
         """Run one READ statement with a bounded rows/deadline envelope."""
         if classify_statement(statement) is not StatementClass.READ:
-            raise ValueError(
+            raise RefusalError(
+                "statement_not_read",
                 "run_query accepts READ statements only; route writes and DDL "
-                "through the confirm-gated write path"
+                "through the confirm-gated write path",
             )
         if float(timeout_s) <= 0:
             raise ValueError("timeout_s must be positive")

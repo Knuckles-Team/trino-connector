@@ -29,6 +29,7 @@ receipts come from the canonical lifecycle tooling, not from these names.
 | `CONN-TRINO-CONNECTOR-R019` | `tests/test_auth_modes.py::test_kerberos_mode_refuses_with_named_code` must observe the named refusal and that no request is sent. |
 | `CONN-TRINO-CONNECTOR-R020` | `tests/test_auth_modes.py` must cover both refusals of a missing client certificate and the header-free request when the profile carries one. |
 | `CONN-TRINO-CONNECTOR-R021` | `tests/test_auth.py` must cover that delegation keeps precedence and that a misconfigured delegation refuses with the named code. |
+| `CONN-TRINO-CONNECTOR-R022` | n/a: the row reads a manifest and a lock, it takes no input | n/a: the dependency set is fixed by pyproject.toml | n/a: resolution is single-threaded at build time | n/a: the manifest and the lock resolve whole or not at all | n/a: reading them is a pure read | n/a: no I/O beyond the local files | n/a: the row holds no credential | `CONN-TRINO-CONNECTOR-R022` (the bound test fails when a pin leaves the 0.16 line or the lock resolves another line) |
 
 ## Failure modes
 
@@ -60,3 +61,7 @@ One row per requirement row. Each cell names the row that owns the mode or state
 | `CONN-TRINO-CONNECTOR-R021` | `CONN-TRINO-CONNECTOR-R021` | `CONN-TRINO-CONNECTOR-R021` | n/a: the SDK delegated auth resolves per request; the package adds no shared token state | n/a: a refused delegation builds no client | n/a: the SDK auth mints per caller; the package caches one client | n/a: token exchange is owned by the SDK client | `CONN-TRINO-CONNECTOR-R012` | n/a: the delegation settings are the stable contract |
 
 The owner must retain failure evidence and use canonical lifecycle tooling to regenerate `status.json`.
+
+## Row test entries
+
+- `CONN-TRINO-MCP-R014`: `tests/test_scion_0_16.py::test_the_scion_sdk_0_16_line_is_served` — parses pyproject.toml, asserts every scion-sdk requirement holds >=0.16.0,<0.17, reads uv.lock for a resolved 0.16.x scion-sdk, and imports the SDK RefusalError the served refusals ride on.

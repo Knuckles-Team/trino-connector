@@ -6,6 +6,7 @@ identifier rejection — all through the real client on httpx.MockTransport.
 
 import httpx
 import pytest
+from scion_sdk.exceptions import RefusalError
 
 from tests.conftest import statement_page
 from trino_connector.api import ApiClientTrino, TrinoApiError
@@ -211,7 +212,7 @@ def test_show_stats_returns_generic_envelope(trino_client_factory):
 def test_identifiers_rejected_before_any_request(trino_client_factory, method, args):
     seen = []
     client = trino_client_factory(_record_handler([], seen))
-    with pytest.raises(ValueError, match="[Ii]nvalid"):
+    with pytest.raises(RefusalError, match="[Ii]nvalid"):
         getattr(client, method)(*args)
     assert seen == []
 
@@ -220,7 +221,7 @@ def test_bad_identifiers_parametrized_surface(trino_client_factory):
     seen = []
     client = trino_client_factory(_record_handler([], seen))
     for bad in BAD_IDENTIFIERS:
-        with pytest.raises(ValueError):
+        with pytest.raises(RefusalError):
             client.list_schemas(bad)
     assert seen == []
 
@@ -228,7 +229,7 @@ def test_bad_identifiers_parametrized_surface(trino_client_factory):
 def test_non_string_identifier_rejected(trino_client_factory):
     seen = []
     client = trino_client_factory(_record_handler([], seen))
-    with pytest.raises(ValueError):
+    with pytest.raises(RefusalError):
         client.list_tables(None, "analytics")  # type: ignore[arg-type]
     assert seen == []
 
