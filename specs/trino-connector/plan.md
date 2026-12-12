@@ -145,7 +145,7 @@ Entry: the console script `trino-connector = "scion_sdk.cli:serve"` (`pyproject.
 serves the one `Connector` declared in `trino_connector/__init__.py:68`. The SDK builds the
 server, binds readiness (`trino_connector/mcp_server.py:12`), and registers the tools through
 `register_trino_tools` (`trino_connector/mcp/mcp_trino.py:97`). A tool call resolves the
-client through `get_client` (`trino_connector/auth.py:193`), which dispatches the
+client through `get_client` (`trino_connector/auth.py:246`), which dispatches the
 configured authentication mode, reaches the vendor mapping
 (`trino_connector/api/api_client_trino.py:124`) over the bounded base transport
 (`trino_connector/api/api_client_base.py:65`), and submit paths cross the classifier

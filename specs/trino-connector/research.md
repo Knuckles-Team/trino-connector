@@ -6,8 +6,8 @@ closures for the rows in [requirements.md](requirements.md).
 ## Grounding
 
 - `trino_connector/api/api_client_base.py:65` — ApiClientBase enforces origin, TLS, deadline, redirect, and response-size limits before external data returns (CONN-TRINO-CONNECTOR-R002).
-- `trino_connector/auth.py:193` — get_client resolves server-side references only at client construction (CONN-TRINO-CONNECTOR-R001, CONN-TRINO-CONNECTOR-R012).
-- `trino_connector/auth.py:172` — _build_auth dispatches the configured mode and raises one named AuthModeError refusal (CONN-TRINO-CONNECTOR-R014).
+- `trino_connector/auth.py:246` — get_client resolves server-side references only at client construction (CONN-TRINO-CONNECTOR-R001, CONN-TRINO-CONNECTOR-R012).
+- `trino_connector/auth.py:229` — _build_auth dispatches the configured mode and raises one named AuthModeError refusal (CONN-TRINO-CONNECTOR-R014).
 - `trino_connector/statement_guard.py:259` — classify_statement assigns exactly one class and fails closed on ambiguity (CONN-TRINO-CONNECTOR-R008).
 - `trino_connector/mcp/mcp_trino.py:165` — trino_run_query drives cursor polling inside the row and deadline envelope (CONN-TRINO-CONNECTOR-R007).
 - `trino_connector/mcp/mcp_trino.py:255` — trino_run_statement gates confirm and the server switch before submission (CONN-TRINO-CONNECTOR-R009).
@@ -26,7 +26,7 @@ closures for the rows in [requirements.md](requirements.md).
 - A-4: The SDK tool registrar no longer passes a request-context object into tools. Status: resolved-by-fact `trino_connector/mcp/mcp_trino.py:97`. Decision: tools take explicit typed parameters only and resolve the client through `get_client` inside their own call path, so a named auth refusal renders as an error payload instead of an opaque dependency failure.
 - A-5: The target version exposes no anonymous node or cluster endpoint. Status: resolved-by-fact CONN-TRINO-CONNECTOR-R010. Decision: compose the census from the info endpoint and the node statement; never depend on the anonymous endpoints.
 - A-6: The fleet's generic SQL connector does not own Trino-specific surface. Status: decided D-3. Decision: this package owns Trino browse, lifecycle, and cluster surface; the boundary is recorded as CONN-TRINO-CONNECTOR-R011.
-- A-7: A pure-Python Kerberos mode is not available from the SDK or the connector's dependency set. Status: decided D-4. Decision: the `kerberos` mode refuses with the named not-implemented code until an SDK helper exists (CONN-TRINO-CONNECTOR-R019).
+- A-7: A pure-Python Kerberos mode is not available from the SDK or the connector's dependency set. Status: decided D-4. Decision: the `kerberos` mode looks the SDK Kerberos helper (`scion_sdk.auth.kerberos`) up lazily and builds the mode from it when the installed scion-sdk carries it; against a release without the helper it refuses with the named not-implemented code, so activation follows the SDK release (CONN-TRINO-CONNECTOR-R019).
 
 ## Decisions
 

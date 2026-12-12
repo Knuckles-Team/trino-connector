@@ -7,7 +7,9 @@ credential scheme and defaults to ``none``: no Authorization header and an
 optional Trino identity header. Per-caller delegation
 (``ENABLE_DELEGATION``) keeps precedence over the static mode. The write
 switch (``TRINO_CONNECTOR_ALLOW_WRITES``) is read by the tool layer at call
-time, never exposed as a per-call override.
+time, never exposed as a per-call override. Mode ``kerberos`` builds the
+SDK Kerberos helper (SPNEGO Negotiate) from its settings when the installed
+scion-sdk release carries it.
 
 Every mode refuses a misconfiguration with one named code
 (``auth_mode_unknown``, ``auth_config_incomplete``,
@@ -15,6 +17,7 @@ Every mode refuses a misconfiguration with one named code
 enter an error message, a log record, or a repr.
 """
 
+from collections.abc import Callable
 from contextlib import ExitStack
 
 import httpx
@@ -24,6 +27,7 @@ from scion_sdk.auth.static import basic_auth, bearer_auth
 from scion_sdk.auth.tokens import TokenRequestError
 from scion_sdk.auth.values import resolved_credential
 from scion_sdk.config import load_config, setting
+from scion_sdk.exceptions import AuthError
 from scion_sdk.http.client import build_http_client
 from scion_sdk.http.options import HttpClientOptions
 from scion_sdk.tls.profile import ResolvedTLSProfile
@@ -158,6 +162,59 @@ def _oauth2_auth(tls: ResolvedTLSProfile) -> httpx.Auth:
         ) from exc
 
 
+def _kerberos_factory() -> Callable[..., httpx.Auth] | None:
+    """The SDK's ``kerberos_auth`` factory when the installed SDK carries it.
+
+    The released pin has no ``scion_sdk.auth.kerberos`` module yet; the
+    lookup stays lazy so the connector imports against its released pin and
+    the mode activates with the release that carries the helper.
+    """
+    try:
+        from scion_sdk.auth import kerberos as kerberos_module
+    except ImportError:
+        return None
+    factory = getattr(kerberos_module, "kerberos_auth", None)
+    return factory if callable(factory) else None
+
+
+def _kerberos_auth() -> httpx.Auth:
+    """Mode ``kerberos``: SPNEGO Negotiate through the SDK Kerberos helper."""
+    factory = _kerberos_factory()
+    if factory is None:
+        raise AuthModeError(
+            "auth_mode_not_implemented",
+            "kerberos mode needs the SDK Kerberos helper; the installed "
+            "scion-sdk release does not carry it yet, so upgrade to the "
+            "release that ships scion_sdk.auth.kerberos",
+        )
+    principal = _setting("TRINO_CONNECTOR_KERBEROS_PRINCIPAL")
+    keytab_ref = _setting("TRINO_CONNECTOR_KERBEROS_KEYTAB_REF")
+    cache = _setting("TRINO_CONNECTOR_KERBEROS_CACHE")
+    if not principal or bool(keytab_ref) == bool(cache):
+        raise AuthModeError(
+            "auth_config_incomplete",
+            "kerberos mode needs TRINO_CONNECTOR_KERBEROS_PRINCIPAL and "
+            "exactly one of TRINO_CONNECTOR_KERBEROS_KEYTAB_REF or "
+            "TRINO_CONNECTOR_KERBEROS_CACHE",
+        )
+    try:
+        return factory(
+            principal=principal,
+            keytab_ref=keytab_ref,
+            cache=cache,
+            service=_setting("TRINO_CONNECTOR_KERBEROS_SERVICE") or "HTTP",
+            host=_setting("TRINO_CONNECTOR_KERBEROS_HOST"),
+        )
+    except (AuthError, ValueError, RuntimeError) as exc:
+        # The SDK helper validates its settings at construction; a refusal
+        # there is a configuration refusal. Never re-raise its text.
+        raise _credential_error(
+            "TRINO_CONNECTOR_KERBEROS_PRINCIPAL, "
+            "TRINO_CONNECTOR_KERBEROS_KEYTAB_REF and "
+            "TRINO_CONNECTOR_KERBEROS_CACHE"
+        ) from exc
+
+
 def _certificate_auth(tls: ResolvedTLSProfile) -> httpx.Auth:
     """Mode ``certificate``: mutual TLS from the SDK TLS profile; no header auth."""
     if tls.client_cert_path is None and tls.client_bundle_path is None:
@@ -182,11 +239,7 @@ def _build_auth(mode: str, tls: ResolvedTLSProfile, resources: ExitStack) -> htt
         resources.callback(token_tls.cleanup)
         return _oauth2_auth(token_tls)
     if mode == "kerberos":
-        raise AuthModeError(
-            "auth_mode_not_implemented",
-            "kerberos mode is not implemented by this connector; choose "
-            "none, basic, jwt, oauth2, or certificate",
-        )
+        return _kerberos_auth()
     return _certificate_auth(tls)
 
 
